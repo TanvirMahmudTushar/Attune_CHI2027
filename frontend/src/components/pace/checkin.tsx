@@ -51,7 +51,7 @@ export function CheckinCard({ day, className }: { day: string; className?: strin
   };
 
   return (
-    <Spotlight as="section" aria-labelledby="checkin-h" className={cn("p-5 sm:p-6", className)}>
+    <Spotlight as="section" aria-labelledby="checkin-h" className={cn("p-5 sm:p-6 print:hidden", className)}>
       <h2 id="checkin-h" className="flex items-center gap-2 font-semibold">
         <HeartPulse aria-hidden className="size-5 text-rose" /> How much energy do you have left?
       </h2>

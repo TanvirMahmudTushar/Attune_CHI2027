@@ -2,7 +2,7 @@
 
 import { CheckinCard } from "@/components/pace/checkin";
 import { useQueries } from "@tanstack/react-query";
-import { BatteryMedium, CalendarPlus, ChevronDown, Footprints, Hourglass, RefreshCw, Sparkles, TriangleAlert, Undo2, WifiOff } from "lucide-react";
+import { BatteryMedium, CalendarPlus, ChevronDown, Footprints, Hourglass, Printer, RefreshCw, Sparkles, TriangleAlert, Undo2, WifiOff } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -174,6 +174,11 @@ function DayPlanView({ day }: { day: string }) {
                 <RefreshCw aria-hidden className={cn(build.isPending && "animate-spin")} /> {build.isPending ? "Building…" : "Rebuild"}
               </Button>
               {d.uids.length > 0 && <ShareDialog day={day} uids={d.uids} />}
+              {d.uids.length > 0 && (
+                <Button variant="outline" size="sm" onClick={() => window.print()}>
+                  <Printer aria-hidden /> Print
+                </Button>
+              )}
               {d.uids.length > 0 && (
                 <Button variant="outline" size="sm" onClick={() => void downloadCalendar(d.uids)} disabled={!online}>
                   <CalendarPlus aria-hidden /> Calendar
