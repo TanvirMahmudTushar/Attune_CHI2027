@@ -36,6 +36,8 @@ for (const [path, heading] of [
   ["/settings", "Settings"],
   ["/settings/data", "Your data"],
   ["/session/s:224941", "Accessibility in Everyday Life"],
+  ["/saved", "Reading list"],
+  ["/about", "About Pace"],
 ] as const) {
   test(`${path} has a heading and no WCAG 2.2 AA violations`, async ({ page }) => {
     await page.goto(path);
@@ -58,6 +60,56 @@ test("more contrast, calm mode and large text also pass", async ({ page }) => {
   // Applied before paint on a fresh load, not only after React starts.
   await expect(page.locator("html")).toHaveAttribute("data-contrast", "more");
   await expectAccessible(page, "now (more contrast, calm, large text)");
+});
+
+test("the light appearance passes on every main screen", async ({ page }) => {
+  await page.goto("/settings");
+  await page.getByRole("radio", { name: "Light" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).not.toHaveClass(/(^|\s)dark(\s|$)/);
+  await expectAccessible(page, "settings (light)");
+  for (const path of ["/", "/explore", `/plan?day=${DAY}`, "/guide", "/about"]) {
+    await page.goto(path);
+    await settled(page);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light"); // before paint, too
+    await expectAccessible(page, `${path} (light)`);
+  }
+});
+
+test("save a paper with a private note, then find both in the reading list", async ({ page }) => {
+  await page.goto("/paper/223238");
+  await settled(page);
+  await page.getByRole("button", { name: /^Save for later:/ }).click();
+  await page.getByRole("button", { name: /^Add a note:/ }).click();
+  const note = page.getByRole("textbox", { name: "My note" });
+  await expect(note).toBeFocused();
+  await note.fill("Ask about NVDA support");
+  await page.goto("/saved");
+  await settled(page);
+  await expect(page.getByRole("heading", { name: /From Struggle to Success/ })).toBeVisible();
+  await expect(page.getByText("Ask about NVDA support")).toBeVisible();
+  await expectAccessible(page, "reading list with an item");
+  await page.getByRole("button", { name: /^Remove from reading list/ }).click();
+  await expect(page.getByText("Nothing saved yet")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("heading", { name: /From Struggle to Success/ })).toBeVisible();
+});
+
+test("keyboard shortcuts open help and move between screens, and can be turned off", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard shortcuts are for physical keyboards");
+  await page.goto("/");
+  await settled(page);
+  await page.keyboard.press("Shift+?");
+  await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("g");
+  await page.keyboard.press("e");
+  await expect(page).toHaveURL(/\/explore$/);
+  await page.goto("/settings");
+  await page.getByRole("switch", { name: "Single-key shortcuts" }).click();
+  await page.locator("main h1").click();
+  await page.keyboard.press("Shift+?");
+  await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toHaveCount(0);
 });
 
 test("skip link moves keyboard focus to the main content", async ({ page, isMobile }) => {
