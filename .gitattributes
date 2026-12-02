@@ -1,0 +1,13 @@
+# Normalise line endings in the repository; check out with the platform default.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.onnx binary
+*.i8 binary
+
+# Lock files: no diffs in reviews, keep exact bytes
+package-lock.json -diff linguist-generated
+uv.lock -diff linguist-generated
