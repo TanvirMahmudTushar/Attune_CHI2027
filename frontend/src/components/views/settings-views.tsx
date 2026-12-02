@@ -80,6 +80,16 @@ export function SettingsView() {
       <Section title="Comfort and access" id="comfort">
         <Spotlight className="divide-y divide-white/6 p-5 sm:p-6">
           <Segmented
+            k="theme"
+            label="Appearance"
+            help="Light can be easier to read in bright rooms and with astigmatism."
+            options={[
+              { value: "dark", label: "Dark" },
+              { value: "light", label: "Light" },
+              { value: "system", label: "Like my device" },
+            ]}
+          />
+          <Segmented
             k="textSize"
             label="Text size"
             options={[
@@ -289,7 +299,7 @@ export function DataView() {
           />
         </div>
         {importError && (
-          <p className="mt-3 text-sm text-[oklch(0.85_0.11_22)]" role="alert">
+          <p className="mt-3 text-sm text-[color:var(--fg-danger)]" role="alert">
             {importError}
           </p>
         )}
