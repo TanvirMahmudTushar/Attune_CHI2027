@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, LayoutGrid, List, Orbit, Pencil, Search, Sparkles, Users, X } from "lucide-react";
+import { Bookmark, ChevronRight, LayoutGrid, List, Orbit, Pencil, Search, Sparkles, Users, X } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -162,7 +162,12 @@ export function ExploreView() {
 
   return (
     <>
-      <PageHeader title="Explore" eyebrow="The whole programme" lead="Search every paper, session and author, or let Pace suggest work close to yours." />
+      <PageHeader
+        title="Explore"
+        eyebrow="The whole programme"
+        lead="Search every paper, session and author, or let Pace suggest work close to yours."
+        actions={<ReadingListLink />}
+      />
 
       <div className="mb-10 flex flex-col gap-3 sm:flex-row">
         <div className="glass flex h-14 flex-1 items-center gap-3 rounded-2xl px-4 focus-within:border-white/25">
@@ -263,5 +268,17 @@ export function ExploreView() {
         </>
       )}
     </>
+  );
+}
+
+function ReadingListLink() {
+  const count = useStore((s) => s.saved.length);
+  return (
+    <Button asChild variant="outline">
+      <Link href="/saved">
+        <Bookmark aria-hidden /> Reading list
+        {count > 0 && <span className="rounded-full bg-white/8 px-1.5 font-mono text-xs tabular-nums">{count}</span>}
+      </Link>
+    </Button>
   );
 }

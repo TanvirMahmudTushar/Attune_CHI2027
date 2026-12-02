@@ -1,6 +1,6 @@
 "use client";
 
-import { BatteryMedium, Database, FileText, Heart, Leaf, Settings, Sparkles, Type, Users } from "lucide-react";
+import { BatteryMedium, Bookmark, Database, FileText, Heart, Leaf, Settings, Sparkles, Type, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "@/components/ui/command";
@@ -18,7 +18,8 @@ const PAGES = [
   ...NAV.map((n) => ({ href: n.href, label: n.label, icon: n.icon, keywords: "" })),
   { href: "/interests", label: "Choose my interests", icon: Heart, keywords: "topics papers seed" },
   { href: "/plan/energy", label: "Energy settings", icon: BatteryMedium, keywords: "budget crowds walking" },
-  { href: "/settings", label: "Settings", icon: Settings, keywords: "comfort text size contrast motion" },
+  { href: "/saved", label: "Reading list and notes", icon: Bookmark, keywords: "saved bookmarks later notes papers" },
+  { href: "/settings", label: "Settings", icon: Settings, keywords: "comfort text size contrast motion theme light dark appearance" },
   { href: "/settings/data", label: "Your data: export or delete", icon: Database, keywords: "privacy download import" },
 ];
 
