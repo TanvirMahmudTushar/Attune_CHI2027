@@ -27,6 +27,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Docker images use a self-contained server (see Dockerfile); `next start` is unchanged.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   experimental: {
     // Soft navigations wait and retry when the connection drops, instead of failing.
     useOffline: true,
