@@ -7,6 +7,7 @@ import { useState } from "react";
 import { CrowdBadge, FormatChip, StatusBadge } from "@/components/pace/badges";
 import { ItemCard, RoomLine } from "@/components/pace/cards";
 import { FormatHelp, InterestToggles, PlanToggle } from "@/components/pace/controls";
+import { NoteEditor, SaveToggle } from "@/components/pace/personal";
 import { BackButton, BackLink, PageHeader, Section } from "@/components/pace/page";
 import { Spotlight } from "@/components/pace/spotlight";
 import { ErrorState, Loading } from "@/components/pace/states";
@@ -17,7 +18,7 @@ import { FORMAT_HUE, hueStyle, initials, nameHue, topicHue } from "@/lib/format"
 import { useTimeFormat } from "@/lib/hooks";
 import { announce } from "@/lib/announce";
 import { CROWD, DROP_IN, plural, topicName } from "@/lib/labels";
-import { useStore } from "@/lib/store";
+import { noteKey, useStore } from "@/lib/store";
 
 // ---- topic ------------------------------------------------------------------------------------------
 
@@ -170,6 +171,10 @@ export function SessionView() {
             </div>
           </Spotlight>
 
+          <div className="mt-4">
+            <NoteEditor noteKey={noteKey.unit(u.uid)} about={u.title} />
+          </div>
+
           {u.description && (
             <Section title="About this session" id="about">
               <p className="prose-pace">{u.description}</p>
@@ -229,6 +234,7 @@ export function PaperView() {
             <FormatHelp format={it.format} label={it.format_label} />
           </div>
           <div className="mt-4 flex flex-wrap gap-2">
+            <SaveToggle item={{ id: it.id, title: it.title, doi: it.doi_url }} />
             <InterestToggles id={it.id} title={it.title} />
             {it.doi_url && (
               <Button asChild variant="outline" size="sm">
@@ -244,6 +250,10 @@ export function PaperView() {
                 </a>
               </Button>
             )}
+          </div>
+
+          <div className="mt-4">
+            <NoteEditor noteKey={noteKey.item(it.id)} about={it.title} />
           </div>
 
           <Section title="When and where" id="where">
