@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, ChevronDown, Coffee, Footprints, MapPin, Pin, PinOff, Sparkles, Trash2, TriangleAlert, Zap } from "lucide-react";
+import { ArrowLeftRight, ChevronDown, Coffee, Footprints, MapPin, NotebookPen, Pin, PinOff, Sparkles, Trash2, TriangleAlert, Zap } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -130,6 +130,7 @@ export function SessionItem({ entry, day, budget }: { entry: TimelineEntry; day:
   const t = useTimeFormat();
   const calm = useStore((s) => s.settings.calm);
   const pinned = useStore((s) => s.plans[day]?.pinned.includes(entry.unit?.uid ?? "") ?? false);
+  const note = useStore((s) => (entry.unit ? s.notes[entry.unit.uid] : undefined));
   const u = entry.unit!;
 
   const snapshot = () => useStore.getState().plans[day];
@@ -183,6 +184,15 @@ export function SessionItem({ entry, day, budget }: { entry: TimelineEntry; day:
             </Badge>
           )}
         </div>
+        {note && (
+          <p className="mt-3 flex items-start gap-2 rounded-xl bg-white/4 px-3 py-2 text-sm whitespace-pre-line">
+            <NotebookPen aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+            <span>
+              <span className="sr-only">Your note: </span>
+              {note}
+            </span>
+          </p>
+        )}
         {entry.warnings.map((w) => (
           <p key={w} className="mt-3 flex items-start gap-2 text-sm text-[color:var(--fg-amber)]">
             <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" /> {w}
