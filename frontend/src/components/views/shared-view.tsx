@@ -65,7 +65,7 @@ export function SharedView() {
         heading={`A plan for ${formatDay(shared.day, "long")}`}
         lead="Someone shared these sessions with you. The plan was inside the link; no one else has seen it."
       />
-      {meta && !validDay && <p className="text-[oklch(0.9_0.11_80)]">This plan is for a day that is not in the current programme.</p>}
+      {meta && !validDay && <p className="text-[color:var(--fg-amber)]">This plan is for a day that is not in the current programme.</p>}
       {preview.isPending && validDay && <Loading label="Loading the shared plan" />}
       {preview.isError && <ErrorState error={preview.error} onRetry={() => void preview.refetch()} />}
       {preview.data && (

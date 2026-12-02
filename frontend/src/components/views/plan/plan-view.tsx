@@ -192,12 +192,12 @@ function DayPlanView({ day }: { day: string }) {
       {plan && (plan.warnings.length > 0 || plan.unplaced.length > 0) && (
         <ul className="mt-4 space-y-2">
           {plan.warnings.map((w) => (
-            <li key={w} className="flex items-start gap-2 rounded-xl border border-[oklch(0.84_0.15_75/22%)] bg-[oklch(0.84_0.15_75/7%)] px-4 py-3 text-sm text-[oklch(0.92_0.08_80)]">
+            <li key={w} className="flex items-start gap-2 rounded-xl border border-[oklch(0.84_0.15_75/22%)] bg-[oklch(0.84_0.15_75/7%)] px-4 py-3 text-sm text-[color:var(--fg-amber)]">
               <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" /> {w}
             </li>
           ))}
           {plan.unplaced.length > 0 && (
-            <li className="flex items-start gap-2 rounded-xl border border-[oklch(0.84_0.15_75/22%)] bg-[oklch(0.84_0.15_75/7%)] px-4 py-3 text-sm text-[oklch(0.92_0.08_80)]">
+            <li className="flex items-start gap-2 rounded-xl border border-[oklch(0.84_0.15_75/22%)] bg-[oklch(0.84_0.15_75/7%)] px-4 py-3 text-sm text-[color:var(--fg-amber)]">
               <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" /> Did not fit: {plan.unplaced.map((u) => u.title).join("; ")}.
             </li>
           )}

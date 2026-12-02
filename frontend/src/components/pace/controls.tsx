@@ -73,7 +73,7 @@ export function InterestToggles({ id, title, showAvoid = true }: { id: number; t
             toggleAvoid({ id, title });
             announce(avoided ? "Okay, this can be suggested again." : "Got it. Pace will suggest less like this.");
           }}
-          className={cn(avoided && "text-[oklch(0.85_0.11_22)]")}
+          className={cn(avoided && "text-[color:var(--fg-danger)]")}
         >
           {avoided ? <Check aria-hidden /> : <ThumbsDown aria-hidden />} Less like this
         </Button>

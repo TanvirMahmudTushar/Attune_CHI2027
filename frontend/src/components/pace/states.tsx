@@ -45,7 +45,7 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   const notFound = error instanceof ApiError && error.status === 404;
   return (
     <div className="glass flex gap-4 rounded-2xl border-[oklch(0.72_0.19_22/25%)] p-5" role="alert">
-      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[oklch(0.72_0.19_22/14%)] text-[oklch(0.85_0.11_22)]">
+      <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[oklch(0.72_0.19_22/14%)] text-[color:var(--fg-danger)]">
         {offline ? <WifiOff aria-hidden className="size-5" /> : <CircleAlert aria-hidden className="size-5" />}
       </span>
       <div className="min-w-0">

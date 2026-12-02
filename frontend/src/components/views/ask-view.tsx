@@ -100,7 +100,7 @@ function AnswerTurn({ turn }: { turn: Turn }) {
           </div>
         )}
         {turn.status === "error" && (
-          <p className="mt-2 flex items-start gap-2 rounded-xl border border-[oklch(0.72_0.19_22/30%)] bg-[oklch(0.72_0.19_22/10%)] p-3 text-sm text-[oklch(0.88_0.08_22)]" role="alert">
+          <p className="mt-2 flex items-start gap-2 rounded-xl border border-[oklch(0.72_0.19_22/30%)] bg-[oklch(0.72_0.19_22/10%)] p-3 text-sm text-[color:var(--fg-danger)]" role="alert">
             <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" /> {turn.error}
           </p>
         )}

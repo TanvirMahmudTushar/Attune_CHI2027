@@ -159,7 +159,7 @@ export function SessionView() {
               {u.is_remote && <Badge variant="glass">Online</Badge>}
               <FormatHelp format={u.format} label={u.format_label} />
             </div>
-            {u.status_note && <p className="relative mt-3 text-sm text-[oklch(0.9_0.11_80)]">{u.status_note}</p>}
+            {u.status_note && <p className="relative mt-3 text-sm text-[color:var(--fg-amber)]">{u.status_note}</p>}
             <div className="relative mt-5 flex flex-wrap gap-2">
               <PlanToggle unit={u} day={u.day} size="default" />
               <Button asChild variant="outline">

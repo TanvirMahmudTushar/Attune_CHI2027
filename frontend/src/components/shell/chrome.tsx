@@ -81,7 +81,7 @@ function SideLinks() {
                 </span>
               )}
               {item.href === "/ask" && (
-                <span className="relative ml-auto rounded-md bg-[oklch(0.72_0.19_292/15%)] px-1.5 py-0.5 text-[0.62rem] font-semibold tracking-wider text-[oklch(0.88_0.09_292)]">
+                <span className="relative ml-auto rounded-md bg-[oklch(0.72_0.19_292/15%)] px-1.5 py-0.5 text-[0.62rem] font-semibold tracking-wider text-[color:var(--fg-violet)]">
                   AI
                 </span>
               )}
@@ -119,7 +119,7 @@ export function StatusPill({ className }: { className?: string }) {
       {meta?.simulated_now && (
         <Tooltip>
           <TooltipTrigger asChild>
-            <span tabIndex={0} className="inline-flex h-6 items-center gap-1.5 rounded-full border border-[oklch(0.84_0.15_75/30%)] bg-[oklch(0.84_0.15_75/10%)] px-2 text-[0.7rem] font-medium text-[oklch(0.9_0.11_80)]">
+            <span tabIndex={0} className="inline-flex h-6 items-center gap-1.5 rounded-full border border-[oklch(0.84_0.15_75/30%)] bg-[oklch(0.84_0.15_75/10%)] px-2 text-[0.7rem] font-medium text-[color:var(--fg-amber)]">
               Demo clock
             </span>
           </TooltipTrigger>
@@ -129,7 +129,7 @@ export function StatusPill({ className }: { className?: string }) {
       <span
         className={cn(
           "inline-flex h-6 items-center gap-1.5 rounded-full border px-2 text-[0.7rem] font-medium",
-          online ? "border-[oklch(0.86_0.15_165/25%)] bg-[oklch(0.86_0.15_165/8%)] text-[oklch(0.9_0.1_165)]" : "border-white/15 bg-white/5 text-muted-foreground",
+          online ? "border-[oklch(0.86_0.15_165/25%)] bg-[oklch(0.86_0.15_165/8%)] text-[color:var(--fg-mint)]" : "border-white/15 bg-white/5 text-muted-foreground",
         )}
       >
         {online ? (

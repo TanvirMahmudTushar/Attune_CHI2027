@@ -139,7 +139,7 @@ export function EnergyRing({
           <span className={cn("text-subtle", compact ? "text-[0.65rem]" : "text-lg")}>/{fmt(budget)}</span>
         </div>
         {!compact && (
-          <div className={cn("mt-1 text-xs", over ? "text-[oklch(0.85_0.11_22)]" : "text-muted-foreground")}>
+          <div className={cn("mt-1 text-xs", over ? "text-[color:var(--fg-danger)]" : "text-muted-foreground")}>
             {over ? `${fmt(used - budget)} over budget` : `${fmt(left)} ${left === 1 ? "point" : "points"} left`}
           </div>
         )}

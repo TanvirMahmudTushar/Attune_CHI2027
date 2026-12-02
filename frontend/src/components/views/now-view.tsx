@@ -259,7 +259,7 @@ export function NowView() {
                       </p>
                     )}
                     {nextStop.warnings.map((w) => (
-                      <p key={w} className="mt-2 flex items-start gap-2 text-sm text-[oklch(0.9_0.11_80)]">
+                      <p key={w} className="mt-2 flex items-start gap-2 text-sm text-[color:var(--fg-amber)]">
                         <TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" /> {w}
                       </p>
                     ))}
