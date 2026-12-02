@@ -9,6 +9,7 @@ import { InlineScript, SETTINGS_SCRIPT } from "@/components/shell/inline-script"
 import { LiveUpdates } from "@/components/shell/live-updates";
 import { PlanSync } from "@/components/shell/plan-sync";
 import { Providers } from "@/components/shell/providers";
+import { Shortcuts } from "@/components/shell/shortcuts";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: no requests to font CDNs from the attendee's phone.
@@ -87,6 +88,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <MobileDock />
           <ClientOnly>
             <CommandMenu />
+            <Shortcuts />
             <PlanSync />
           </ClientOnly>
         </Providers>

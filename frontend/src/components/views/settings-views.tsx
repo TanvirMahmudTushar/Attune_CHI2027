@@ -53,7 +53,7 @@ function Segmented<K extends keyof Settings>({ k, label, options, help }: { k: K
   );
 }
 
-function Toggle<K extends "calm" | "hideWildcard" | "aiShareContext">({ k, label, help }: { k: K; label: string; help: string }) {
+function Toggle<K extends "calm" | "hideWildcard" | "aiShareContext" | "keyShortcuts">({ k, label, help }: { k: K; label: string; help: string }) {
   const value = useStore((s) => s.settings[k]);
   const set = useStore((s) => s.setSetting);
   const id = useId();
@@ -127,6 +127,11 @@ export function SettingsView() {
           />
           <Toggle k="calm" label="Calm mode" help="Fewer colours, no moving light or animation, and explanations folded away until you open them." />
           <Toggle k="hideWildcard" label="Hide “Something different”" help="Pace will not suggest a talk outside your usual topics." />
+          <Toggle
+            k="keyShortcuts"
+            label="Single-key shortcuts"
+            help="Keys like / and ? work when you are not typing. Turn off if you use speech input. Ctrl+K always works."
+          />
           <Segmented
             k="clock"
             label="Clock"

@@ -1,6 +1,6 @@
 "use client";
 
-import { Accessibility, BatteryMedium, Bookmark, Database, FileText, Heart, Leaf, Settings, Sparkles, Type, Users } from "lucide-react";
+import { Accessibility, BatteryMedium, Bookmark, Database, Keyboard, FileText, Heart, Leaf, Settings, Sparkles, Type, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "@/components/ui/command";
@@ -13,6 +13,7 @@ import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { setCommandMenuOpen, useCommandMenuOpen } from "./command-state";
 import { NAV } from "./nav";
+import { setShortcutsOpen } from "./shortcuts";
 
 const PAGES = [
   ...NAV.map((n) => ({ href: n.href, label: n.label, icon: n.icon, keywords: "" })),
@@ -43,6 +44,7 @@ export function CommandMenu() {
   const calm = useStore((s) => s.settings.calm);
   const textSize = useStore((s) => s.settings.textSize);
   const setSetting = useStore((s) => s.setSetting);
+  const keyShortcuts = useStore((s) => s.settings.keyShortcuts);
 
   const close = () => {
     setQ("");
@@ -57,14 +59,14 @@ export function CommandMenu() {
           setQ("");
           setCommandMenuOpen(false);
         } else setCommandMenuOpen(true);
-      } else if (e.key === "/" && !open && !isTyping(e.target)) {
+      } else if (e.key === "/" && keyShortcuts && !open && !isTyping(e.target)) {
         e.preventDefault();
         setCommandMenuOpen(true);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [open, keyShortcuts]);
 
   const go = (href: string) => {
     close();
@@ -178,6 +180,16 @@ export function CommandMenu() {
                 </CommandItem>
                 <CommandItem value="people" onSelect={() => go("/explore#people")} className="h-11">
                   <Users aria-hidden /> People presenting near my interests
+                </CommandItem>
+                <CommandItem
+                  value="shortcuts"
+                  onSelect={() => {
+                    close();
+                    setShortcutsOpen(true);
+                  }}
+                  className="h-11"
+                >
+                  <Keyboard aria-hidden /> Keyboard shortcuts {keyShortcuts && <CommandShortcut>?</CommandShortcut>}
                 </CommandItem>
               </CommandGroup>
             )}
