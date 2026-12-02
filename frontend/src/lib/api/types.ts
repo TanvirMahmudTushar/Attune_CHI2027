@@ -130,6 +130,14 @@ export interface PlanRequest {
   pinned_uids: string[];
   excluded_uids: string[];
   include_wildcard: boolean;
+  /** Re-plan only the rest of the day from a mid-day check-in. */
+  checkin?: CheckinIn;
+}
+
+export interface CheckinIn {
+  at_ms: number;
+  energy_left: number;
+  kept_uids: string[];
 }
 
 export interface EvaluateRequest {

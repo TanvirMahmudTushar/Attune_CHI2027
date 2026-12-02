@@ -171,6 +171,19 @@ export const useBuildPlan = () =>
     onSuccess: (plan) => useStore.getState().acceptPlan(plan),
   });
 
+/** "How much energy do you have left?" — keeps what has started, re-plans what is still ahead. */
+export const useCheckin = () =>
+  useMutation({
+    mutationFn: ({ day, atMs, energyLeft }: { day: string; atMs: number; energyLeft: number }) =>
+      api.post<Plan>("/v1/plan", {
+        ...planRequest(day),
+        include_wildcard: false,
+        checkin: { at_ms: Math.round(atMs), energy_left: energyLeft, kept_uids: useStore.getState().plans[day]?.uids ?? [] },
+      }),
+    // Keep today's "something different" suggestion: a check-in changes energy, not taste.
+    onSuccess: (plan) => useStore.getState().acceptPlan({ ...plan, wildcard: useStore.getState().plans[plan.day]?.wildcard ?? null }),
+  });
+
 export async function evaluateDay(day: string): Promise<Plan | null> {
   const body = evaluateRequest(day);
   if (!body) return null;
