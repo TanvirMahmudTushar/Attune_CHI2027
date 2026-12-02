@@ -15,6 +15,7 @@ import { useAsk } from "@/lib/assistant/client";
 import { plural } from "@/lib/labels";
 import { exportData, sanitizeImport, STORAGE_KEY, useStore, type Settings } from "@/lib/store";
 import { formatDay } from "@/lib/time";
+import { SITE } from "@/lib/site";
 import { toast } from "@/lib/toast";
 
 function Segmented<K extends keyof Settings>({ k, label, options, help }: { k: K; label: string; options: { value: Settings[K]; label: ReactNode; aria?: string }[]; help?: string }) {
@@ -176,7 +177,7 @@ export function SettingsView() {
           </>
         )}
         <p className="mt-3 text-sm">
-          <a className="inline-flex items-center gap-1 underline underline-offset-4" href="https://github.com/" target="_blank" rel="noreferrer noopener">
+          <a className="inline-flex items-center gap-1 underline underline-offset-4" href={SITE.repo} target="_blank" rel="noreferrer noopener">
             Source code and feedback <ExternalLink aria-hidden className="size-3.5" />
             <span className="sr-only"> (opens in a new tab)</span>
           </a>
