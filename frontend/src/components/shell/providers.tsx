@@ -10,6 +10,8 @@ import { Announcer } from "@/lib/announce";
 import { useLessMotion } from "@/lib/hooks";
 import { useStore } from "@/lib/store";
 import { applyTheme } from "@/lib/theme";
+// Registers the install-prompt listener early; the browser fires it only once.
+import "@/lib/device";
 
 function makeClient() {
   return new QueryClient({
