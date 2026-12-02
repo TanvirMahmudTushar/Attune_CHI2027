@@ -1,0 +1,27 @@
+name: Accessibility barrier
+description: Something in Pace is hard or impossible to use with your setup
+labels: [accessibility]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Accessibility barriers are treated as bugs with high priority. Plain words are fine.
+  - type: textarea
+    id: barrier
+    attributes:
+      label: What is the barrier?
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Your setup (optional)
+      placeholder: NVDA 2026.3 with Firefox, 200% zoom
+  - type: dropdown
+    id: impact
+    attributes:
+      label: How much does it block you?
+      options:
+        - I cannot do the task at all
+        - I can do it, but it is hard or tiring
+        - It is a small annoyance

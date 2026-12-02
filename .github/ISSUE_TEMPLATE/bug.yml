@@ -1,0 +1,34 @@
+name: Something does not work
+description: Report a bug in Pace
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping. Please do not include personal data (names, emails, your plan export).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: screen
+    attributes:
+      label: Which screen?
+      placeholder: Now, My plan, Explore, Guide, Settings…
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 15, Safari 26
+  - type: checkboxes
+    id: at
+    attributes:
+      label: Assistive technology
+      options:
+        - label: Screen reader (VoiceOver, TalkBack, NVDA, JAWS)
+        - label: Keyboard only
+        - label: Zoom or large text
+        - label: Switch or voice control
