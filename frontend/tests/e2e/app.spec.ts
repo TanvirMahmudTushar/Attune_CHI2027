@@ -1,0 +1,160 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import LZString from "lz-string";
+
+const DAY = "2026-04-14";
+const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+async function expectAccessible(page: Page, label: string) {
+  // Let entrance animations settle so colour checks see final colours.
+  await page.waitForTimeout(900);
+  const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
+  const summary = results.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`);
+  expect(summary, `axe violations on ${label}`).toEqual([]);
+}
+
+/** Pages keep a live update stream open, so "network idle" never comes: wait for content instead. */
+async function settled(page: Page) {
+  await page.waitForLoadState("load");
+  await expect(page.locator("main [aria-busy='true']")).toHaveCount(0);
+  await expect(page.getByRole("status").filter({ hasText: /Loading/ })).toHaveCount(0);
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => localStorage.clear());
+});
+
+for (const [path, heading] of [
+  ["/", /Tuesday 14 April/],
+  ["/explore", "Explore"],
+  ["/guide", "A short guide to CHI"],
+  ["/interests", "What are you interested in?"],
+  [`/plan/energy?day=${DAY}`, "How much energy do you have?"],
+  [`/plan?day=${DAY}`, "My plan"],
+  ["/ask", "Ask anything about CHI."],
+  ["/settings", "Settings"],
+  ["/settings/data", "Your data"],
+  ["/session/s:224941", "Accessibility in Everyday Life"],
+] as const) {
+  test(`${path} has a heading and no WCAG 2.2 AA violations`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    await settled(page);
+    await expectAccessible(page, path);
+  });
+}
+
+test("more contrast, calm mode and large text also pass", async ({ page }) => {
+  await page.goto("/settings");
+  await page.getByRole("radio", { name: "More contrast" }).click();
+  await page.getByRole("radio", { name: "Largest" }).click();
+  await page.getByRole("switch", { name: "Calm mode" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-contrast", "more");
+  await expect(page.locator("html")).toHaveAttribute("data-calm", "true");
+  await expectAccessible(page, "settings (more contrast, calm, large text)");
+  await page.goto("/");
+  await settled(page);
+  // Applied before paint on a fresh load, not only after React starts.
+  await expect(page.locator("html")).toHaveAttribute("data-contrast", "more");
+  await expectAccessible(page, "now (more contrast, calm, large text)");
+});
+
+test("skip link moves keyboard focus to the main content", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard test");
+  await page.goto("/guide");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main")).toBeFocused();
+});
+
+test("command menu opens with the keyboard and searches the programme", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard test");
+  await page.goto("/guide");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await settled(page);
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Search and commands" });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.type("accessibility");
+  await expect(dialog.getByRole("option").filter({ hasText: /Accessibility/i }).first()).toBeVisible();
+  await expectAccessible(page, "command menu");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("plan a day from topics, then remove a session and undo", async ({ page }) => {
+  await page.goto("/interests");
+  const chips = page.getByRole("checkbox");
+  await expect(chips.first()).toBeVisible();
+  for (const i of [0, 1, 2]) await chips.nth(i).click();
+  await expect(page.getByText("3 choices")).toBeVisible();
+
+  await page.getByRole("link", { name: /Next: energy/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "How much energy do you have?" })).toBeFocused();
+  await page.getByRole("radio", { name: /^Low/ }).click({ force: true });
+  await page.getByRole("button", { name: "Build my day" }).click();
+
+  await expect(page).toHaveURL(new RegExp(`/plan\\?day=${DAY}`));
+  const meter = page.getByRole("meter", { name: "Energy for the day" });
+  await expect(meter).toBeVisible();
+  await expect(meter).toHaveAttribute("aria-valuemax", "6");
+  const stops = page.getByTestId("plan-stop");
+  await expect(stops.first()).toBeVisible();
+  const count = await stops.count();
+  expect(count).toBeGreaterThan(0);
+  await expect(page.getByText(/Why this:/).first()).toBeVisible();
+
+  const title = (await stops.first().locator("h3").innerText()).trim();
+  await stops.first().getByRole("button", { name: /^Remove from/ }).click();
+  await expect(stops).toHaveCount(count - 1);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByTestId("plan-stop").locator("h3", { hasText: title })).toBeVisible();
+
+  // The plan survives a reload: it is stored on the device, not the server.
+  await page.reload();
+  await expect(page.getByTestId("plan-stop")).toHaveCount(count);
+  await settled(page);
+  await expectAccessible(page, "built plan");
+});
+
+test("a shared link opens the same sessions", async ({ page }) => {
+  const fragment = LZString.compressToEncodedURIComponent(JSON.stringify({ v: 1, d: DAY, u: ["s:224941"] }));
+  await page.goto(`/shared#p=${fragment}`);
+  await expect(page.getByRole("heading", { level: 1, name: /A plan for Tuesday 14 April/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Accessibility in Everyday Life" })).toBeVisible();
+  await page.getByRole("button", { name: "Save as my plan" }).click();
+  await expect(page).toHaveURL(new RegExp(`/plan\\?day=${DAY}`));
+  await expect(page.getByTestId("plan-stop").locator("h3", { hasText: "Accessibility in Everyday Life" })).toBeVisible();
+});
+
+test("suggestions and a paper page work once interests are set", async ({ page }) => {
+  await page.goto("/interests");
+  await page.getByRole("checkbox").first().click();
+  await page.getByRole("link", { name: "Explore", exact: true }).first().click();
+  await expect(page.getByRole("heading", { name: "Suggested for you" })).toBeVisible();
+  const firstPaper = page.getByTestId("item-card").first().getByRole("link").first();
+  await expect(firstPaper).toBeVisible();
+  await expect(page.getByTestId("why").first()).toBeVisible();
+  await settled(page);
+  await expectAccessible(page, "explore with suggestions");
+
+  await firstPaper.click();
+  await expect(page.getByRole("heading", { name: "Abstract" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "More like this" })).toBeVisible();
+  await settled(page);
+  await expectAccessible(page, "paper page");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page).toHaveURL(/\/explore/);
+});
+
+test("Ask Pace explains itself when no model key is set", async ({ page, request }) => {
+  const status = await (await request.get("/api/assistant")).json();
+  test.skip(status.enabled, "a model key is configured on this server");
+  await page.goto("/ask");
+  await expect(page.getByRole("heading", { name: "Ask Pace is not switched on here" })).toBeVisible();
+  const res = await request.post("/api/assistant", { data: { messages: [{ role: "user", content: "hi" }], context: null } });
+  expect(res.status()).toBe(503);
+});
