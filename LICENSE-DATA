@@ -1,0 +1,8 @@
+Programme data © ACM CHI, licensed under Creative Commons Attribution-NonCommercial-ShareAlike 4.0
+International (CC BY-NC-SA 4.0): https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+Source: CHI Digital Experience Competition programme feed, https://chidigitalexperience.org/data/
+
+Any data this project publishes that is derived from the programme feed (for example the programme
+bundle served at /v1/programme and the embeddings served at /v1/vectors) is shared under the same
+CC BY-NC-SA 4.0 licence. The MIT licence in LICENSE applies to the source code only.

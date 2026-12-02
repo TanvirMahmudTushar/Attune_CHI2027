@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Local data: feeds, embedding cache, downloaded models (re-creatable with `pace fetch`)
+backend/.cache/
+
+# Node / Next.js (any package in the repo)
+node_modules/
+.next/
+dist/
+test-results/
+playwright-report/
+
+# Env / editors / OS
+.env
+.env.local
+.env*.local
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Docs and notes stay local: never commit Markdown
+*.md
+
+# Secrets and credentials (never commit)
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+secrets/
+credentials*.json
+service-account*.json
+.npmrc
+.pypirc
+
+# Build/test artifacts
+*.tsbuildinfo
+coverage/
+.coverage
+htmlcov/
+
+# The first (Vite) client is superseded by frontend/ and stays local
+frontend-legacy/
