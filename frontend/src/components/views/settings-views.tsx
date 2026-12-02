@@ -177,6 +177,11 @@ export function SettingsView() {
           </>
         )}
         <p className="mt-3 text-sm">
+          <Link href="/about" className="underline underline-offset-4">
+            Accessibility statement, privacy and credits
+          </Link>
+        </p>
+        <p className="mt-3 text-sm">
           <a className="inline-flex items-center gap-1 underline underline-offset-4" href={SITE.repo} target="_blank" rel="noreferrer noopener">
             Source code and feedback <ExternalLink aria-hidden className="size-3.5" />
             <span className="sr-only"> (opens in a new tab)</span>

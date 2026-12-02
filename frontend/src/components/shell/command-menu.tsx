@@ -1,6 +1,6 @@
 "use client";
 
-import { BatteryMedium, Bookmark, Database, FileText, Heart, Leaf, Settings, Sparkles, Type, Users } from "lucide-react";
+import { Accessibility, BatteryMedium, Bookmark, Database, FileText, Heart, Leaf, Settings, Sparkles, Type, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "@/components/ui/command";
@@ -21,6 +21,7 @@ const PAGES = [
   { href: "/saved", label: "Reading list and notes", icon: Bookmark, keywords: "saved bookmarks later notes papers" },
   { href: "/settings", label: "Settings", icon: Settings, keywords: "comfort text size contrast motion theme light dark appearance" },
   { href: "/settings/data", label: "Your data: export or delete", icon: Database, keywords: "privacy download import" },
+  { href: "/about", label: "About, accessibility and privacy", icon: Accessibility, keywords: "statement wcag credits licence open source" },
 ];
 
 function isTyping(el: EventTarget | null) {
