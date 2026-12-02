@@ -7,11 +7,11 @@
  *   through here: plans and settings live in localStorage, and POST requests are never cached.
  * - Ask Pace (/api/*) and the live update stream are never cached.
  */
-const VERSION = "pace-v2";
+const VERSION = "pace-v3";
 const SHELL = `${VERSION}-shell`;
 const STATIC = `${VERSION}-static`;
 const DATA = `${VERSION}-data`;
-const PRECACHE = ["/", "/plan", "/explore", "/guide", "/settings", "/interests", "/icon.svg", "/manifest.webmanifest"];
+const PRECACHE = ["/", "/plan", "/explore", "/guide", "/settings", "/settings/data", "/interests", "/saved", "/about", "/icon.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
