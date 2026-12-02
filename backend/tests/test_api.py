@@ -1,3 +1,5 @@
+import pytest
+
 from pace.planner.energy import BUDGET_PRESETS
 from tests.conftest import make_client, wait_ready
 
@@ -128,6 +130,45 @@ def test_plan_evaluate_reports_an_exceeded_budget(client):
     assert plan["energy_used"] > plan["budget"] and plan["energy_left"] == 0
     assert any("energy points" in w for w in plan["warnings"])
     assert client.post("/v1/plan/evaluate", json={"day": "2030-01-01", "uids": []}).status_code == 422
+
+
+def _sessions(plan):
+    return [e for e in plan["timeline"] if e["kind"] == "session"]
+
+
+def test_checkin_replans_only_the_rest_of_the_day(client):
+    base = {"day": DAY, "interests": {"item_ids": [1, 13]}, "energy": {"level": "high"}}
+    first = _sessions(client.post("/v1/plan", json=base).json())
+    assert len(first) >= 2
+    at = first[1]["start_ms"] + 60_000  # during the second session
+    kept = [e["unit"]["uid"] for e in first]
+    body = {**base, "checkin": {"at_ms": at, "energy_left": 3, "kept_uids": kept}}
+    plan = client.post("/v1/plan", json=body).json()
+    got = _sessions(plan)
+    uids = [e["unit"]["uid"] for e in got]
+    # Sessions that had started stay; nothing new starts before the current one ends.
+    assert uids[:2] == kept[:2]
+    busy_until = max(e["end_ms"] for e in first[:2])
+    assert all(e["start_ms"] >= busy_until for e in got[2:])
+    assert plan["warnings"][0].startswith(("Re-planned from", "From "))
+    assert plan["wildcard"] is None
+    spent = got[1]["energy"]["after"]
+    assert plan["budget"] == pytest.approx(spent + 3, abs=0.01)
+
+
+def test_checkin_with_no_energy_left_frees_the_rest_of_the_day(client):
+    base = {"day": DAY, "interests": {"item_ids": [1]}}
+    first = _sessions(client.post("/v1/plan", json=base).json())
+    at = first[0]["start_ms"] + 60_000
+    body = {**base, "checkin": {"at_ms": at, "energy_left": 0, "kept_uids": [e["unit"]["uid"] for e in first]}}
+    plan = client.post("/v1/plan", json=body).json()
+    assert [e["unit"]["uid"] for e in _sessions(plan)] == [first[0]["unit"]["uid"]]
+    assert "rest of the day is free" in plan["warnings"][0]
+
+
+def test_checkin_is_validated(client):
+    bad = {"day": DAY, "checkin": {"at_ms": 0, "energy_left": 99, "kept_uids": []}}
+    assert client.post("/v1/plan", json=bad).status_code == 422
 
 
 def test_plan_check_detects_changes(client):
