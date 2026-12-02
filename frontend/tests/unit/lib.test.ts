@@ -3,6 +3,7 @@ import { compressToEncodedURIComponent } from "lz-string";
 import { decodeShare, encodeShare } from "@/lib/share";
 import { dayOf, formatDay, formatDuration, formatRange, formatTime, formatUntil, zoneCity } from "@/lib/time";
 import { points, prettyWhy, topicName } from "@/lib/labels";
+import { readingListText } from "@/lib/reading-list";
 
 // 2026-04-14 11:00 in Barcelona (CEST, UTC+2) = 09:00 UTC.
 const T = Date.UTC(2026, 3, 14, 9, 0);
@@ -83,5 +84,20 @@ describe("labels", () => {
   it("pluralises points", () => {
     expect(points(1)).toBe("1 point");
     expect(points(4.5)).toBe("4.5 points");
+  });
+});
+
+describe("reading list export", () => {
+  it("lists each paper with its link and note, in order", () => {
+    const text = readingListText(
+      [
+        { id: 1, title: "First", doi: "https://doi.org/10.1145/1", savedAt: 2 },
+        { id: 2, title: "Second", doi: null, savedAt: 1 },
+      ],
+      { "i:1": "ask about\n  methods", "s:9": "session note is not listed" },
+    );
+    expect(text).toContain("1. First\n   https://doi.org/10.1145/1\n   Note: ask about methods");
+    expect(text).toContain("2. Second");
+    expect(text).not.toContain("session note");
   });
 });

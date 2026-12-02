@@ -8,17 +8,9 @@ import { Empty } from "@/components/pace/states";
 import { Button } from "@/components/ui/button";
 import { useUnit } from "@/lib/api/queries";
 import { plural } from "@/lib/labels";
+import { readingListText } from "@/lib/reading-list";
 import { noteKey, useStore, type SavedItem } from "@/lib/store";
 import { toast } from "@/lib/toast";
-
-/** The reading list as plain text: one paper per line with its DOI, then any note. */
-export function readingListText(saved: SavedItem[], notes: Record<string, string>): string {
-  const lines = saved.map((s, i) => {
-    const note = notes[noteKey.item(s.id)];
-    return [`${i + 1}. ${s.title}`, s.doi ? `   ${s.doi}` : null, note ? `   Note: ${note.replace(/\s+/g, " ").trim()}` : null].filter(Boolean).join("\n");
-  });
-  return `My CHI reading list (from Pace)\n\n${lines.join("\n\n")}\n`;
-}
 
 function SavedRow({ item }: { item: SavedItem }) {
   const note = useStore((s) => s.notes[noteKey.item(item.id)]);
