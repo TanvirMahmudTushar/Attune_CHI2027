@@ -28,6 +28,7 @@ export function sanitizeImport(raw: Partial<Data> | Record<string, unknown>): Pa
   if (isObj(raw.settings)) {
     const st = raw.settings;
     out.settings = {
+      theme: pick(st.theme, ["dark", "light", "system"] as const, "dark"),
       contrast: pick(st.contrast, ["normal", "more"] as const, "normal"),
       textSize: pick(st.textSize, [100, 115, 130, 150] as const, 100),
       motion: pick(st.motion, ["system", "reduce"] as const, "system"),

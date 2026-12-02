@@ -16,7 +16,11 @@ export interface Seed {
   title: string;
 }
 
+export type Theme = "dark" | "light" | "system";
+
 export interface Settings {
+  /** Dark is Pace's designed look; light suits bright rooms and some readers with astigmatism. */
+  theme: Theme;
   contrast: "normal" | "more";
   textSize: 100 | 115 | 130 | 150;
   motion: "system" | "reduce";
@@ -55,6 +59,7 @@ export interface DayPlan {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
+  theme: "dark",
   contrast: "normal",
   textSize: 100,
   motion: "system",
