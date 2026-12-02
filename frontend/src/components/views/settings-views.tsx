@@ -3,6 +3,7 @@
 import { ChevronRight, Download, ExternalLink, ShieldCheck, Sparkles, Trash2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useId, useRef, useState, type ReactNode } from "react";
+import { KeepSafe } from "@/components/pace/keep-safe";
 import { BackLink, PageHeader, Section } from "@/components/pace/page";
 import { Spotlight } from "@/components/pace/spotlight";
 import { Button } from "@/components/ui/button";
@@ -288,6 +289,10 @@ export function DataView() {
         <p className="mt-4 text-sm text-muted-foreground">
           What is sent, and when: to build a plan or suggestions, Pace sends your interests and energy settings with that one request. The server answers and forgets them. It keeps no logs of what you send, no IP addresses and no cookies. Ask Pace sends your question (and, if you allow it, your interests and plan) to Groq to write the answer.
         </p>
+      </Section>
+
+      <Section title="Keep it safe" id="keep" description="Plans made weeks before CHI should still be here when you arrive.">
+        <KeepSafe />
       </Section>
 
       <Section title="Take it with you" id="export">
