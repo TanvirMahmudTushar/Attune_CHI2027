@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import Link from "next/link";
 import { Background } from "@/components/shell/background";
 import { MobileDock, MobileTopBar, RouteWatcher, Sidebar } from "@/components/shell/chrome";
 import { ClientOnly } from "@/components/shell/client-only";
@@ -69,7 +70,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               {children}
             </main>
             <footer className="mx-auto hidden max-w-5xl px-10 pb-10 text-xs text-subtle lg:block">
-              Programme data © ACM CHI, licensed under CC BY-NC-SA 4.0. Pace is open source (MIT) and stores nothing about you on a server.
+              <p>Programme data © ACM CHI, licensed under CC BY-NC-SA 4.0. Pace is open source (MIT) and stores nothing about you on a server.</p>
+              <nav aria-label="About Pace" className="mt-2 flex gap-4">
+                <Link href="/about#accessibility" className="underline-offset-4 hover:text-foreground hover:underline">
+                  Accessibility
+                </Link>
+                <Link href="/about#privacy" className="underline-offset-4 hover:text-foreground hover:underline">
+                  Privacy
+                </Link>
+                <Link href="/about#credits" className="underline-offset-4 hover:text-foreground hover:underline">
+                  Credits
+                </Link>
+              </nav>
             </footer>
           </div>
           <MobileDock />
