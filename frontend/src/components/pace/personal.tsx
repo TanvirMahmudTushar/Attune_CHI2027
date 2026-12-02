@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { announce } from "@/lib/announce";
 import { NOTE_MAX, useStore, type SavedItem } from "@/lib/store";
+import { tap } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,7 @@ export function SaveToggle({ item, size = "sm" }: { item: Omit<SavedItem, "saved
       aria-label={`${saved ? "Saved" : "Save for later"}: ${item.title}`}
       onClick={() => {
         const before = useStore.getState().saved;
+        tap();
         toggleSaved(item);
         if (saved) toast("Removed from your reading list.", { label: "Undo", onAction: () => restoreSaved(before) });
         else announce("Saved to your reading list.");

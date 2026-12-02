@@ -8,6 +8,7 @@ import type { Format, Unit, UnitRef } from "@/lib/api/types";
 import { announce } from "@/lib/announce";
 import { useStore } from "@/lib/store";
 import { formatDay } from "@/lib/time";
+import { tap } from "@/lib/haptics";
 import { toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,7 @@ export function PlanToggle({ unit, day, size = "sm" }: { unit: Pick<Unit, "uid" 
 
   const onPress = () => {
     const before = useStore.getState().plans[day];
+    tap();
     if (inPlan) {
       removeStop(day, unit.uid);
       toast(`Removed from your ${formatDay(day)} plan.`, { label: "Undo", onAction: () => restoreDay(day, before) });
