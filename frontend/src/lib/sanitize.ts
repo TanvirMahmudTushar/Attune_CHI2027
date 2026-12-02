@@ -5,10 +5,12 @@
  * while it is being created, so everything `merge` calls must already be initialised.
  */
 import type { Plan, Recommendation } from "./api/types";
-import type { Data, DayPlan, Seed } from "./store";
+import type { Data, DayPlan, SavedItem, Seed } from "./store";
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const UID = /^[se]:\d{1,12}$/;
+const NOTE_KEY = /^[sei]:\d{1,12}$/;
+const DOI = /^https:\/\/(dx\.)?doi\.org\/\S{1,200}$/;
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 const strs = (x: unknown, re: RegExp, max: number) =>
   Array.isArray(x) ? x.filter((v): v is string => typeof v === "string" && re.test(v)).slice(0, max) : [];
@@ -77,5 +79,26 @@ export function sanitizeImport(raw: Partial<Data> | Record<string, unknown>): Pa
   if (typeof raw.checkedRevision === "number") out.checkedRevision = raw.checkedRevision;
   if (typeof raw.dismissedIntro === "boolean") out.dismissedIntro = raw.dismissedIntro;
   if (typeof raw.aiConsent === "boolean") out.aiConsent = raw.aiConsent;
+  if (Array.isArray(raw.saved)) {
+    const seen = new Set<number>();
+    out.saved = raw.saved
+      .filter((v): v is SavedItem => isObj(v) && Number.isInteger(v.id) && typeof v.title === "string")
+      .filter((v) => !seen.has(v.id) && seen.add(v.id))
+      .slice(0, 500)
+      .map((v) => ({
+        id: v.id,
+        title: v.title.slice(0, 300),
+        doi: typeof v.doi === "string" && DOI.test(v.doi) ? v.doi : null,
+        savedAt: typeof v.savedAt === "number" ? v.savedAt : 0,
+      }));
+  }
+  if (isObj(raw.notes)) {
+    out.notes = Object.fromEntries(
+      Object.entries(raw.notes)
+        .filter((e): e is [string, string] => NOTE_KEY.test(e[0]) && typeof e[1] === "string" && e[1].trim().length > 0)
+        .slice(0, 500)
+        .map(([k, v]) => [k, v.slice(0, 2000)]),
+    );
+  }
   return out;
 }

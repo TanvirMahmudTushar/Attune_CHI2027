@@ -18,6 +18,18 @@ export interface Seed {
 
 export type Theme = "dark" | "light" | "system";
 
+/** A paper on the reading list: enough to show it offline and cite it. */
+export interface SavedItem {
+  id: number;
+  title: string;
+  doi: string | null;
+  savedAt: number;
+}
+
+/** Notes are keyed by session uid ("s:12", "e:3") or paper ("i:42"). */
+export const noteKey = { item: (id: number) => `i:${id}`, unit: (uid: string) => uid };
+export const NOTE_MAX = 2000;
+
 export interface Settings {
   /** Dark is Pace's designed look; light suits bright rooms and some readers with astigmatism. */
   theme: Theme;
@@ -95,6 +107,10 @@ export interface Data {
   dismissedIntro: boolean;
   /** The person read and accepted how Ask Pace uses a third-party language model. */
   aiConsent: boolean;
+  /** Papers saved to read later (newest first). */
+  saved: SavedItem[];
+  /** Private notes, only ever on this device. */
+  notes: Record<string, string>;
 }
 
 interface Actions {
@@ -119,6 +135,9 @@ interface Actions {
   setCheckedRevision: (rev: number | null) => void;
   dismissIntro: () => void;
   setAiConsent: (v: boolean) => void;
+  toggleSaved: (item: Omit<SavedItem, "savedAt">) => void;
+  restoreSaved: (saved: SavedItem[]) => void;
+  setNote: (key: string, text: string) => void;
   importData: (data: Partial<Data>) => void;
   deleteEverything: () => void;
 }
@@ -136,6 +155,8 @@ const INITIAL: Data = {
   checkedRevision: null,
   dismissedIntro: false,
   aiConsent: false,
+  saved: [],
+  notes: {},
 };
 
 const without = <T,>(xs: T[], x: T) => xs.filter((y) => y !== x);
@@ -237,6 +258,21 @@ export const useStore = create<Store>()(
         setCheckedRevision: (rev) => set({ checkedRevision: rev }),
         dismissIntro: () => set({ dismissedIntro: true }),
         setAiConsent: (v) => set({ aiConsent: v }),
+        toggleSaved: (item) =>
+          set((s) => ({
+            saved: s.saved.some((x) => x.id === item.id)
+              ? s.saved.filter((x) => x.id !== item.id)
+              : [{ ...item, title: item.title.slice(0, 300), savedAt: Date.now() }, ...s.saved].slice(0, 500),
+          })),
+        restoreSaved: (saved) => set({ saved }),
+        setNote: (key, text) =>
+          set((s) => {
+            const notes = { ...s.notes };
+            const clean = text.slice(0, NOTE_MAX);
+            if (clean.trim()) notes[key] = clean;
+            else delete notes[key];
+            return { notes };
+          }),
         importData: (data) => set(() => ({ ...INITIAL, ...sanitizeImport(data) })),
         deleteEverything: () => {
           set(() => ({ ...INITIAL }));
@@ -264,6 +300,8 @@ export const useStore = create<Store>()(
         checkedRevision: s.checkedRevision,
         dismissedIntro: s.dismissedIntro,
         aiConsent: s.aiConsent,
+        saved: s.saved,
+        notes: s.notes,
       }),
       // v1 (the first app) stored the same shape plus a light/dark theme; sanitising drops what is gone.
       migrate: (persisted) => sanitizeImport((persisted ?? {}) as Partial<Data>) as Data,
@@ -321,6 +359,8 @@ export function exportData(s: Data): ExportedData {
     checkedRevision: s.checkedRevision,
     dismissedIntro: s.dismissedIntro,
     aiConsent: s.aiConsent,
+    saved: s.saved,
+    notes: s.notes,
   };
 }
 

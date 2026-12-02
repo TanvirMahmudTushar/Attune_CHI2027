@@ -125,4 +125,40 @@ describe("import is treated as untrusted", () => {
     expect(st.topicIds).toEqual([]);
     expect(st.plans).toEqual({});
   });
+  it("reading list toggles, keeps newest first and survives undo", () => {
+    const s = useStore.getState();
+    s.toggleSaved({ id: 1, title: "First", doi: null });
+    s.toggleSaved({ id: 2, title: "Second", doi: "https://doi.org/10.1145/2" });
+    expect(useStore.getState().saved.map((x) => x.id)).toEqual([2, 1]);
+    const before = useStore.getState().saved;
+    s.toggleSaved({ id: 2, title: "Second", doi: null });
+    expect(useStore.getState().saved.map((x) => x.id)).toEqual([1]);
+    s.restoreSaved(before);
+    expect(useStore.getState().saved.map((x) => x.id)).toEqual([2, 1]);
+  });
+
+  it("notes are trimmed to a cap and deleted when emptied", () => {
+    const s = useStore.getState();
+    s.setNote("i:5", "x".repeat(5000));
+    expect(useStore.getState().notes["i:5"]).toHaveLength(2000);
+    s.setNote("i:5", "   ");
+    expect(useStore.getState().notes).not.toHaveProperty("i:5");
+  });
+
+  it("imported reading list and notes are validated", () => {
+    const out = sanitizeImport({
+      saved: [
+        { id: 1, title: "ok", doi: "https://doi.org/10.1145/1", savedAt: 5 },
+        { id: 1, title: "duplicate", doi: null },
+        { id: 2, title: "bad link", doi: "javascript:alert(1)" },
+        { id: "3", title: "bad id" },
+      ],
+      notes: { "i:1": "fine", "s:9": "session", "../x": "bad key", "i:2": "  ", "e:4": 42 },
+    } as never);
+    expect(out.saved).toEqual([
+      { id: 1, title: "ok", doi: "https://doi.org/10.1145/1", savedAt: 5 },
+      { id: 2, title: "bad link", doi: null, savedAt: 0 },
+    ]);
+    expect(out.notes).toEqual({ "i:1": "fine", "s:9": "session" });
+  });
 });
