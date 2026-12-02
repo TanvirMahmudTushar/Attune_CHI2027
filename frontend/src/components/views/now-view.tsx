@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckinCard } from "@/components/pace/checkin";
 import { ArrowRight, ArrowUpRight, BatteryMedium, Coffee, Compass, Footprints, Sparkles, TriangleAlert, X } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
@@ -301,6 +302,12 @@ export function NowView() {
               </div>
             </Spotlight>
           </motion.section>
+        )}
+
+        {isConfDay && today && myDay?.plan && (
+          <motion.div {...fade(3)} className="md:col-span-2">
+            <CheckinCard day={today} />
+          </motion.div>
         )}
 
         {isConfDay && now.data?.next_break && nowMs !== null && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckinCard } from "@/components/pace/checkin";
 import { useQueries } from "@tanstack/react-query";
 import { BatteryMedium, CalendarPlus, ChevronDown, Footprints, Hourglass, RefreshCw, Sparkles, TriangleAlert, Undo2, WifiOff } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -182,6 +183,8 @@ function DayPlanView({ day }: { day: string }) {
           </div>
         </div>
       </Spotlight>
+
+      <CheckinCard day={day} className="mt-4" />
 
       {build.isError && (
         <div className="mt-4">
