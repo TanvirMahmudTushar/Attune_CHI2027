@@ -1,0 +1,34 @@
+# Render Blueprint: the API and the app as two web services.
+services:
+  - type: web
+    name: pace-api
+    runtime: docker
+    rootDir: backend
+    plan: starter
+    healthCheckPath: /ready
+    disk:
+      name: pace-cache
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: PACE_EDITION
+        value: chi2026
+      - key: PACE_SIMULATED_NOW
+        value: 2026-04-14T10:45:00+02:00
+      - key: PACE_CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: pace-app
+    runtime: docker
+    rootDir: frontend
+    plan: starter
+    healthCheckPath: /manifest.webmanifest
+    envVars:
+      - key: PACE_API_URL
+        fromService:
+          type: web
+          name: pace-api
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: GROQ_API_KEY
+        sync: false
