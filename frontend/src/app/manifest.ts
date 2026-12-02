@@ -12,6 +12,15 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#000000",
     theme_color: "#000000",
     categories: ["productivity", "education"],
+    lang: "en",
+    dir: "ltr",
+    // Long-press the home-screen icon to jump straight to a screen.
+    shortcuts: [
+      { name: "My plan", short_name: "Plan", url: "/plan", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
+      { name: "What is on now", short_name: "Now", url: "/", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
+      { name: "Explore the programme", short_name: "Explore", url: "/explore", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
+      { name: "First-timer guide", short_name: "Guide", url: "/guide", icons: [{ src: "/icon-192.png", sizes: "192x192" }] },
+    ],
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
