@@ -1,0 +1,522 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../styles/shadcn.css";
+
+/* Pace is dark by design: a black canvas so light, colour and type carry the hierarchy. */
+@custom-variant dark (&:is(.dark *));
+@custom-variant calm (&:where([data-calm="true"] *));
+@custom-variant contrast (&:where([data-contrast="more"] *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-ui);
+  --font-serif: var(--font-instrument-serif);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-subtle: var(--subtle);
+  --color-violet: var(--aurora-violet);
+  --color-sky: var(--aurora-sky);
+  --color-mint: var(--aurora-mint);
+  --color-rose: var(--aurora-rose);
+  --color-amber: var(--aurora-amber);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --animate-aurora: aurora 28s ease-in-out infinite alternate;
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-spin-slow: spin 7s linear infinite;
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out 3;
+
+  @keyframes aurora {
+    0% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+    50% { transform: translate3d(6%, -4%, 0) scale(1.12) rotate(8deg); }
+    100% { transform: translate3d(-5%, 5%, 0) scale(0.95) rotate(-6deg); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.55; transform: scale(1.35); }
+  }
+}
+
+:root {
+  color-scheme: dark;
+  --radius: 0.875rem;
+
+  --background: oklch(0 0 0);
+  --foreground: oklch(0.975 0.003 270);
+  /* Surfaces are translucent white over black, so the aurora glows through. */
+  --card: oklch(1 0 0 / 3.5%);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.17 0.008 275);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.975 0.003 270);
+  --primary-foreground: oklch(0.12 0.01 275);
+  --secondary: oklch(1 0 0 / 7%);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(1 0 0 / 5.5%);
+  /* ≥ 7:1 on black (AAA for body text). */
+  --muted-foreground: oklch(0.76 0.012 270);
+  --subtle: oklch(0.66 0.012 270);
+  --accent: oklch(1 0 0 / 8%);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.72 0.19 22);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 13%);
+  --ring: oklch(0.8 0.13 285);
+
+  --aurora-violet: oklch(0.72 0.19 292);
+  --aurora-sky: oklch(0.8 0.13 228);
+  --aurora-mint: oklch(0.86 0.15 165);
+  --aurora-rose: oklch(0.76 0.17 355);
+  --aurora-amber: oklch(0.84 0.15 75);
+
+  --glass-bg: linear-gradient(180deg, oklch(1 0 0 / 5%), oklch(1 0 0 / 2.2%));
+  --glass-border: oklch(1 0 0 / 9%);
+  --glass-highlight: oklch(1 0 0 / 7%);
+  --text-scale: 1;
+}
+
+/* More contrast: opaque surfaces, brighter borders and text. */
+[data-contrast="more"] {
+  --foreground: oklch(1 0 0);
+  --muted-foreground: oklch(0.9 0 0);
+  --subtle: oklch(0.84 0 0);
+  --border: oklch(1 0 0 / 32%);
+  --input: oklch(1 0 0 / 40%);
+  --card: oklch(0.14 0 0);
+  --glass-bg: oklch(0.12 0 0);
+  --glass-border: oklch(1 0 0 / 38%);
+  --ring: oklch(0.92 0.12 95);
+}
+
+[data-font="legible"] {
+  --font-ui: var(--font-atkinson) !important;
+}
+
+html {
+  font-size: calc(100% * var(--text-scale));
+  background: var(--background);
+  scrollbar-color: oklch(1 0 0 / 18%) transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  /* <html> owns the black so the fixed aurora layer can sit between it and the content. */
+  body {
+    @apply bg-transparent text-foreground antialiased;
+    font-feature-settings: "ss01", "cv11";
+    text-rendering: optimizeLegibility;
+  }
+  html {
+    @apply font-sans;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: oklch(0.72 0.19 292 / 45%);
+    color: white;
+  }
+  /* One clear, thick focus ring everywhere (WCAG 2.2 Focus Appearance). */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  [id] {
+    scroll-margin-top: 6rem;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------
+   Surfaces
+   ------------------------------------------------------------------------------------------------ */
+@utility glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight),
+    0 24px 60px -30px oklch(0 0 0 / 90%);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+
+@utility glass-strong {
+  background: linear-gradient(180deg, oklch(0.2 0.01 275 / 80%), oklch(0.12 0.008 275 / 85%));
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight),
+    0 30px 80px -30px oklch(0 0 0 / 95%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+}
+
+/* A cursor-following light. `--mx`/`--my` are set by <Spotlight>. */
+@utility spotlight {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+    opacity: var(--spot, 0);
+    transition: opacity 300ms ease;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), oklch(1 0 0 / 6.5%), transparent 45%);
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--spot, 0);
+    transition: opacity 300ms ease;
+    padding: 1px;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), oklch(0.85 0.12 280 / 55%), transparent 60%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+}
+
+/* An animated gradient ring for AI and "special" surfaces. */
+@property --angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@utility ring-aurora {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    z-index: -1;
+    background: conic-gradient(from var(--angle), var(--aurora-violet), var(--aurora-sky), var(--aurora-mint), var(--aurora-rose), var(--aurora-violet));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: spin-angle 6s linear infinite;
+  }
+}
+
+@keyframes spin-angle {
+  to {
+    --angle: 360deg;
+  }
+}
+
+@utility text-aurora {
+  background: linear-gradient(100deg, #fff 0%, oklch(0.86 0.1 292) 35%, oklch(0.88 0.1 228) 62%, oklch(0.92 0.11 165) 85%, #fff 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility text-shine {
+  background: linear-gradient(90deg, oklch(0.76 0.012 270) 0%, #fff 50%, oklch(0.76 0.012 270) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.4s linear infinite;
+}
+
+/* Hue-driven chips and accents. Set `--h` inline (see hueStyle in lib/format.ts). */
+@utility hue-chip {
+  color: oklch(0.88 0.1 var(--h));
+  background: oklch(0.72 0.14 var(--h) / 13%);
+  border: 1px solid oklch(0.75 0.14 var(--h) / 28%);
+}
+
+@utility hue-text {
+  color: oklch(0.85 0.13 var(--h));
+}
+
+@utility hue-dot {
+  background: oklch(0.78 0.16 var(--h));
+  box-shadow: 0 0 12px oklch(0.78 0.16 var(--h) / 70%);
+}
+
+@utility hue-bar {
+  background: linear-gradient(180deg, oklch(0.8 0.15 var(--h)), oklch(0.6 0.15 var(--h) / 40%));
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------
+   Background: aurora, grid and grain. Decorative only.
+   ------------------------------------------------------------------------------------------------ */
+.pace-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #000;
+}
+
+.pace-bg .orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.32;
+  mix-blend-mode: screen;
+  animation: var(--animate-aurora);
+  will-change: transform;
+}
+
+.pace-bg .orb-1 {
+  width: 46vmax;
+  height: 46vmax;
+  left: -12vmax;
+  top: -18vmax;
+  background: radial-gradient(circle at 30% 30%, var(--aurora-violet), transparent 65%);
+}
+.pace-bg .orb-2 {
+  width: 40vmax;
+  height: 40vmax;
+  right: -14vmax;
+  top: -8vmax;
+  background: radial-gradient(circle at 60% 40%, var(--aurora-sky), transparent 65%);
+  animation-delay: -9s;
+  opacity: 0.22;
+}
+.pace-bg .orb-3 {
+  width: 38vmax;
+  height: 38vmax;
+  left: 28vw;
+  bottom: -26vmax;
+  background: radial-gradient(circle at 50% 50%, var(--aurora-mint), transparent 65%);
+  animation-delay: -17s;
+  opacity: 0.14;
+}
+
+.pace-bg .grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(oklch(1 0 0 / 9%) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+
+.pace-bg .grain {
+  position: absolute;
+  inset: -50%;
+  opacity: 0.06;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.pace-bg .vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 120% 90% at 50% 10%, transparent 40%, #000 95%);
+}
+
+/* ------------------------------------------------------------------------------------------------
+   Comfort modes
+   ------------------------------------------------------------------------------------------------ */
+
+/* Calm: no moving light, quieter colour, no glow. */
+[data-calm="true"] .pace-bg .orb {
+  animation: none;
+  opacity: 0.1;
+}
+[data-calm="true"] .pace-bg .grid,
+[data-calm="true"] .pace-bg .grain {
+  display: none;
+}
+[data-calm="true"] .hue-chip {
+  color: var(--muted-foreground);
+  background: oklch(1 0 0 / 5%);
+  border-color: oklch(1 0 0 / 12%);
+}
+[data-calm="true"] .hue-dot {
+  box-shadow: none;
+}
+[data-calm="true"] .spotlight::before,
+[data-calm="true"] .spotlight::after {
+  display: none;
+}
+
+[data-contrast="more"] .pace-bg {
+  display: none;
+}
+
+/* Reduced motion: from the OS or from Pace's own setting. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+[data-motion="reduce"] *,
+[data-motion="reduce"] *::before,
+[data-motion="reduce"] *::after,
+[data-calm="true"] *,
+[data-calm="true"] *::before,
+[data-calm="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Forced colours (Windows High Contrast): let the system draw everything. */
+@media (forced-colors: active) {
+  .pace-bg {
+    display: none;
+  }
+  .glass,
+  .glass-strong {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    backdrop-filter: none;
+  }
+}
+
+/* Skip link: hidden until focused. */
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.75rem 1.1rem;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #000;
+  font-weight: 600;
+  transition: top 150ms ease;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Prose for abstracts and guide text. */
+.prose-pace {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: oklch(0.9 0.005 270);
+  max-width: 68ch;
+}
+
+/* Markdown answers from Ask Pace. */
+.md-answer {
+  line-height: 1.7;
+  color: oklch(0.93 0.005 270);
+}
+.md-answer > * + * {
+  margin-top: 0.75em;
+}
+.md-answer ul,
+.md-answer ol {
+  padding-left: 1.25rem;
+}
+.md-answer ul {
+  list-style: disc;
+}
+.md-answer ol {
+  list-style: decimal;
+}
+.md-answer li + li {
+  margin-top: 0.3em;
+}
+.md-answer li::marker {
+  color: var(--subtle);
+}
+.md-answer strong {
+  color: #fff;
+  font-weight: 600;
+}
+.md-answer a {
+  color: oklch(0.86 0.1 285);
+  text-decoration: underline;
+  text-decoration-color: oklch(0.86 0.1 285 / 40%);
+  text-underline-offset: 3px;
+}
+.md-answer a:hover {
+  text-decoration-color: currentColor;
+}
+.md-answer code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  padding: 0.1em 0.35em;
+  border-radius: 0.35em;
+  background: oklch(1 0 0 / 8%);
+}
+.md-answer h1,
+.md-answer h2,
+.md-answer h3 {
+  font-weight: 600;
+  color: #fff;
+  font-size: 1.05em;
+}
+.md-answer table {
+  width: 100%;
+  font-size: 0.9em;
+  border-collapse: collapse;
+}
+.md-answer th,
+.md-answer td {
+  border-bottom: 1px solid var(--border);
+  padding: 0.4em 0.5em;
+  text-align: left;
+}
