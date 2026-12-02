@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#000000",
-  colorScheme: "dark",
+  colorScheme: "dark light",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -42,6 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       dir="ltr"
       className={`dark ${geist.variable} ${geistMono.variable} ${serif.variable} ${atkinson.variable}`}
+      data-theme="dark"
       data-calm="false"
       data-contrast="normal"
       data-motion="system"

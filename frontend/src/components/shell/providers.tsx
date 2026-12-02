@@ -9,6 +9,7 @@ import { ApiError } from "@/lib/api/client";
 import { Announcer } from "@/lib/announce";
 import { useLessMotion } from "@/lib/hooks";
 import { useStore } from "@/lib/store";
+import { applyTheme } from "@/lib/theme";
 
 function makeClient() {
   return new QueryClient({
@@ -34,6 +35,17 @@ function ApplySettings() {
     el.dataset.font = settings.font;
     el.style.setProperty("--text-scale", String(settings.textSize / 100));
   }, [settings]);
+
+  // "Like my device" follows the OS live, e.g. when it switches to light in the morning.
+  const theme = settings.theme;
+  useEffect(() => {
+    applyTheme(theme);
+    if (theme !== "system") return;
+    const mq = window.matchMedia("(prefers-color-scheme: light)");
+    const onChange = () => applyTheme(theme);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [theme]);
   return null;
 }
 
