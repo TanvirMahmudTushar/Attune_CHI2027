@@ -80,10 +80,10 @@ export const useSimilar = (id: number) =>
     enabled: Number.isInteger(id),
   });
 
-export const useSearch = (q: string, day?: string) =>
+export const useSearch = (q: string, day?: string, format?: string) =>
   useQuery({
-    queryKey: ["search", q, day ?? ""],
-    queryFn: ({ signal }) => api.get<SearchResult>(`/v1/search${qs({ q, day, limit: 30 })}`, signal),
+    queryKey: ["search", q, day ?? "", format ?? ""],
+    queryFn: ({ signal }) => api.get<SearchResult>(`/v1/search${qs({ q, day, format, limit: 30 })}`, signal),
     enabled: q.trim().length >= 2,
     placeholderData: keepPreviousData,
     staleTime: 10 * 60_000,
