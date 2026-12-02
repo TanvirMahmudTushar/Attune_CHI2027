@@ -19,8 +19,8 @@ export function SaveToggle({ item, size = "sm" }: { item: Omit<SavedItem, "saved
     <Button
       variant={saved ? "secondary" : "outline"}
       size={size}
-      aria-pressed={saved}
-      aria-label={`Save to my reading list: ${item.title}`}
+      // The name starts with the visible words, so speech users can say what they see (WCAG 2.5.3).
+      aria-label={`${saved ? "Saved" : "Save for later"}: ${item.title}`}
       onClick={() => {
         const before = useStore.getState().saved;
         toggleSaved(item);
@@ -51,7 +51,7 @@ export function NoteEditor({ noteKey, about }: { noteKey: string; about: string 
       <Button variant="ghost" size="sm" onClick={() => {
           setOpen(true);
           setJustOpened(true);
-        }} aria-label={`Add a private note about ${about}`}>
+        }} aria-label={`Add a note: ${about}`}>
         <NotebookPen aria-hidden /> Add a note
       </Button>
     );
