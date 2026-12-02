@@ -43,6 +43,8 @@ export interface Settings {
   clock: "24h" | "12h";
   /** Ask Pace may include your interests and plan in its question to the language model. */
   aiShareContext: boolean;
+  /** Single-key shortcuts ("/", "?", "g" then a letter). Off for speech input users (WCAG 2.1.4). */
+  keyShortcuts: boolean;
 }
 
 export interface EnergyPrefs {
@@ -80,6 +82,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hideWildcard: false,
   clock: "24h",
   aiShareContext: true,
+  keyShortcuts: true,
 };
 
 export const DEFAULT_ENERGY: EnergyPrefs = {

@@ -39,6 +39,7 @@ export function sanitizeImport(raw: Partial<Data> | Record<string, unknown>): Pa
       hideWildcard: st.hideWildcard === true,
       clock: pick(st.clock, ["24h", "12h"] as const, "24h"),
       aiShareContext: st.aiShareContext !== false,
+      keyShortcuts: st.keyShortcuts !== false,
     };
   }
   if ("seeds" in raw) out.seeds = seeds(raw.seeds, 50);
