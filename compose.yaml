@@ -1,0 +1,30 @@
+# Run the whole of Pace locally:  docker compose up --build   →  http://localhost:3000
+# Optional: put GROQ_API_KEY in a .env file next to this one to turn on Ask Pace.
+services:
+  api:
+    build: ./backend
+    environment:
+      PACE_EDITION: ${PACE_EDITION:-chi2026}
+      # Demo the CHI 2026 programme as if it were running live.
+      PACE_SIMULATED_NOW: ${PACE_SIMULATED_NOW:-2026-04-14T10:45:00+02:00}
+      PACE_CORS_ORIGINS: '["http://localhost:3000"]'
+    volumes:
+      - pace-cache:/data
+    restart: unless-stopped
+
+  app:
+    build:
+      context: ./frontend
+      args:
+        PACE_API_URL: http://api:8000
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pace-cache:
