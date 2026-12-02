@@ -232,6 +232,15 @@ class EnergyIn(Model):
     social: Sensitivity = Sensitivity.NORMAL
 
 
+class CheckinIn(Model):
+    """"How much energy do you have left?" during the day: re-plan the rest of it."""
+
+    at_ms: int = Field(ge=0, description="Conference time of the check-in (epoch ms)")
+    energy_left: float = Field(ge=0, le=30, description="Points the person feels they have left today")
+    kept_uids: list[Annotated[str, Field(max_length=32)]] = Field(
+        default_factory=list, max_length=40, description="Sessions in today's plan; those already started stay")
+
+
 class PlanIn(Model):
     day: str = Field(pattern=DATE)
     interests: InterestsIn = Field(default_factory=InterestsIn)
@@ -243,6 +252,7 @@ class PlanIn(Model):
     formats: list[Format] | None = Field(None, max_length=21)
     selectivity: float = Field(0.75, ge=0, le=0.95, description="Higher = only strong matches; more free time")
     include_wildcard: bool = True
+    checkin: CheckinIn | None = Field(None, description="Re-plan only the rest of the day from a check-in")
 
 
 class EvaluateIn(Model):

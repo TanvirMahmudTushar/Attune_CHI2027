@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from dataclasses import replace
 
 import numpy as np
 
@@ -183,11 +184,56 @@ def plan(snap: Snapshot, body: s.PlanIn) -> s.PlanOut:
         u for u in _day_units(snap, body.day)
         if u.uid not in excluded and (not formats or u.format in formats or u.uid in pinned)
     ]
+    if body.checkin is not None:
+        return _replan_rest_of_day(snap, body, profile, units, pinned)
     candidates = [c for c in _score_units(snap, units, profile, body.selectivity, pinned) if c.value > 0 or c.pinned]
     model = _energy_model(snap, body.energy)
     result = plan_day(candidates, model, rest_windows=p.rest_windows, keep_lunch_free=body.keep_lunch_free,
                       rest_every_min=body.rest_every_minutes)
     return _plan_out(snap, body.day, result, profile, i, include_wildcard=body.include_wildcard)
+
+
+def _with_budget(model: EnergyModel, budget: float) -> EnergyModel:
+    return EnergyModel(model.programme, replace(model.prefs, budget=budget))
+
+
+def _replan_rest_of_day(snap: Snapshot, body: s.PlanIn, profile: rec.Profile, units: list[Unit],
+                        pinned: set[str]) -> s.PlanOut:
+    """A mid-day check-in. Sessions that have started stay as they are; the rest of the day is
+    chosen again within the energy the person says they have left, then the whole day is
+    accounted together so the numbers stay honest."""
+    ck = body.checkin
+    assert ck is not None
+    p = snap.programme
+    kept_units = [p.units[u] for u in dict.fromkeys(ck.kept_uids)
+                  if u in p.units and p.units[u].day == body.day and p.units[u].start_ms < ck.at_ms]
+    kept_ids = {u.uid for u in kept_units}
+    # Nothing new may start before the session you are in now has ended.
+    free_from = max([ck.at_ms, *(u.end_ms for u in kept_units)])
+    unit_ids = {u.uid for u in units}
+    scored = _score_units(snap, units + [u for u in kept_units if u.uid not in unit_ids], profile, body.selectivity, pinned)
+    by_uid = {c.unit.uid: c for c in scored}
+    kept = [by_uid[u.uid] for u in kept_units]
+    future = [c for c in scored if c.unit.start_ms >= free_from and c.unit.uid not in kept_ids and (c.value > 0 or c.pinned)]
+
+    base = _energy_model(snap, body.energy)
+    spent = evaluate_day(kept, [], base, rest_windows=p.rest_windows, rest_every_min=body.rest_every_minutes).energy_used if kept else 0.0
+    warnings: list[str] = []
+    chosen_future: list[Candidate] = []
+    if ck.energy_left >= 0.25 and future:
+        ahead = plan_day(future, _with_budget(base, ck.energy_left), rest_windows=p.rest_windows,
+                         keep_lunch_free=body.keep_lunch_free, rest_every_min=body.rest_every_minutes)
+        chosen_future = [by_uid[st.unit.uid] for st in ahead.stops]
+        warnings += [w for w in ahead.warnings if not w.startswith("Nothing fits")]
+
+    alternatives = [c for c in future if c.value > 0]
+    result = evaluate_day(kept + chosen_future, alternatives, _with_budget(base, round(spent + ck.energy_left, 2)),
+                          rest_windows=p.rest_windows, rest_every_min=body.rest_every_minutes)
+    lead = (f"Re-planned from {snap.fmt_time(ck.at_ms)} with about {ck.energy_left:g} energy points left."
+            if chosen_future else
+            f"From {snap.fmt_time(ck.at_ms)} the rest of the day is free, so you can recover.")
+    result.warnings[:0] = [lead, *warnings]
+    return _plan_out(snap, body.day, result, profile, body.interests, include_wildcard=False)
 
 
 def evaluate(snap: Snapshot, body: s.EvaluateIn) -> s.PlanOut:
