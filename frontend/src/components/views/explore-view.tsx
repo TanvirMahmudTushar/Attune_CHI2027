@@ -14,7 +14,7 @@ import { TopicMap } from "@/components/pace/topic-map";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { useMeta, usePeople, useRecommendations, useSearch, useTopics } from "@/lib/api/queries";
+import { useGuide, useMeta, usePeople, useRecommendations, useSearch, useTopics } from "@/lib/api/queries";
 import { hueStyle, initials, nameHue, topicHue } from "@/lib/format";
 import { useDebounced } from "@/lib/hooks";
 import { plural, topicName } from "@/lib/labels";
@@ -144,19 +144,22 @@ export function ExploreView() {
   const params = useSearchParams();
   const [q, setQ] = useState(params.get("q") ?? "");
   const [day, setDay] = useState<string>(params.get("day") ?? "any");
+  const [format, setFormat] = useState<string>(params.get("type") ?? "any");
+  const { data: guide } = useGuide();
   const dq = useDebounced(q.trim(), 300);
   const { data: meta } = useMeta();
   const personal = useStore((s) => hasInterests(s));
-  const results = useSearch(dq, day === "any" ? undefined : day);
+  const results = useSearch(dq, day === "any" ? undefined : day, format === "any" ? undefined : format);
 
   // Keep the search in the address so Back returns to the same results.
   useEffect(() => {
     const sp = new URLSearchParams();
     if (dq) sp.set("q", dq);
     if (day !== "any") sp.set("day", day);
+    if (format !== "any") sp.set("type", format);
     const next = sp.toString();
     if (next !== window.location.search.replace(/^\?/, "")) router.replace(`/explore${next ? `?${next}` : ""}`, { scroll: false });
-  }, [dq, day, router]);
+  }, [dq, day, format, router]);
 
   const searching = dq.length >= 2;
 
@@ -201,6 +204,23 @@ export function ExploreView() {
               {meta.conference.days.map((d) => (
                 <SelectItem key={d} value={d} className="min-h-10">
                   {formatDay(d, "long")}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        )}
+        {guide && (
+          <Select value={format} onValueChange={setFormat}>
+            <SelectTrigger className="glass h-14! w-full rounded-2xl px-4 sm:w-52" aria-label="Type of session">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="any" className="min-h-10">
+                Any type
+              </SelectItem>
+              {guide.formats.map((f) => (
+                <SelectItem key={f.format} value={f.format} className="min-h-10">
+                  {f.label}
                 </SelectItem>
               ))}
             </SelectContent>
