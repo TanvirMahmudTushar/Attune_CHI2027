@@ -28,6 +28,15 @@ export const metadata: Metadata = {
   },
   appleWebApp: { capable: true, title: "Pace", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
+  // Absolute links in previews; set NEXT_PUBLIC_SITE_URL to the public address when deploying.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  openGraph: {
+    type: "website",
+    siteName: "Pace",
+    title: "Pace · CHI at your pace",
+    description: "Plan CHI around your interests and your energy. Private, offline-capable, no login.",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
