@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, CalendarDays, Check, ExternalLink, Map, MapPin, PlayCircle, Plus, Sparkles, Users } from "lucide-react";
+import { Award, CalendarDays, CalendarPlus, Check, ExternalLink, Map, MapPin, PlayCircle, Plus, Sparkles, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -8,6 +8,8 @@ import { CrowdBadge, FormatChip, StatusBadge } from "@/components/pace/badges";
 import { ItemCard, RoomLine } from "@/components/pace/cards";
 import { FormatHelp, InterestToggles, PlanToggle } from "@/components/pace/controls";
 import { NoteEditor, SaveToggle } from "@/components/pace/personal";
+import { ShareLink } from "@/components/pace/share-link";
+import { downloadCalendar } from "@/components/views/plan/share-dialog";
 import { BackButton, BackLink, PageHeader, Section } from "@/components/pace/page";
 import { Spotlight } from "@/components/pace/spotlight";
 import { ErrorState, Loading } from "@/components/pace/states";
@@ -168,6 +170,12 @@ export function SessionView() {
                   <Sparkles aria-hidden /> Ask about this
                 </Link>
               </Button>
+              {u.status !== "cancelled" && (
+                <Button variant="outline" onClick={() => void downloadCalendar([u.uid], "chi-session.ics")}>
+                  <CalendarPlus aria-hidden /> Add to calendar
+                </Button>
+              )}
+              <ShareLink title={u.title} path={`/session/${u.uid}`} size="default" />
             </div>
           </Spotlight>
 
@@ -236,6 +244,7 @@ export function PaperView() {
           <div className="mt-4 flex flex-wrap gap-2">
             <SaveToggle item={{ id: it.id, title: it.title, doi: it.doi_url }} />
             <InterestToggles id={it.id} title={it.title} />
+            <ShareLink title={it.title} path={`/paper/${it.id}`} />
             {it.doi_url && (
               <Button asChild variant="outline" size="sm">
                 <a href={it.doi_url} target="_blank" rel="noreferrer noopener">
