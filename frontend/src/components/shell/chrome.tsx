@@ -221,7 +221,7 @@ function ConferenceLabel() {
 
 export function Sidebar() {
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[17.5rem] p-3 lg:block" aria-label="Pace">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[17.5rem] p-3 lg:block print:hidden" aria-label="Pace">
       <div className="glass flex h-full flex-col rounded-3xl p-4">
         <Link href="/" className="flex items-center gap-3 rounded-xl px-1 py-1">
           <LogoMark size={36} />
@@ -272,7 +272,7 @@ export function Sidebar() {
 /** Phone: brand, status, search and settings across the top. */
 export function MobileTopBar() {
   return (
-    <header className="sticky top-0 z-40 lg:hidden">
+    <header className="sticky top-0 z-40 lg:hidden print:hidden">
       <div className="flex h-16 items-center gap-2 border-b border-white/6 bg-black/60 px-4 backdrop-blur-xl">
         <Link href="/" className="flex items-center gap-2.5 rounded-lg" aria-label="Pace, home">
           <LogoMark size={30} />
@@ -336,7 +336,7 @@ function DockLinks() {
 /** Phone: a floating dock with the same five destinations, always in the same place. */
 export function MobileDock() {
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden print:hidden">
       <div className="glass-strong mx-auto max-w-md rounded-3xl p-1">
         <Suspense fallback={<div className="h-14" />}>
           <DockLinks />

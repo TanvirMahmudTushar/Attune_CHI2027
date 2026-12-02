@@ -63,7 +63,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <RouteWatcher />
           <Sidebar />
           <MobileTopBar />
-          <div className="lg:pl-[17.5rem]">
+          <div className="lg:pl-[17.5rem] print:pl-0">
             <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl px-4 pt-6 pb-36 outline-none sm:px-6 lg:px-10 lg:pt-12 lg:pb-20">
               <ClientOnly>
                 <LiveUpdates />

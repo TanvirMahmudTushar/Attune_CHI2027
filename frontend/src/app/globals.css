@@ -634,3 +634,89 @@ html {
   background: oklch(0.2 0.012 275);
   color: #fff;
 }
+
+/* ------------------------------------------------------------------------------------------------
+   Print: a plain paper agenda. Black on white, no decoration, nothing interactive.
+   ------------------------------------------------------------------------------------------------ */
+@media print {
+  :root,
+  [data-theme] {
+    color-scheme: light;
+    --color-white: #000;
+    --color-black: #fff;
+    --background: #fff;
+    --foreground: #000;
+    --muted-foreground: #333;
+    --subtle: #444;
+    --border: #bbb;
+    --card: #fff;
+    --glass-bg: #fff;
+    --glass-border: #bbb;
+    --glass-strong-bg: #fff;
+    --prose: #111;
+    --fg-mint: #000;
+    --fg-amber: #000;
+    --fg-danger: #000;
+    --fg-violet: #000;
+    --fg-sky: #000;
+    --text-scale: 0.9;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  .pace-bg,
+  .skip-link,
+  button,
+  [data-slot="button"],
+  [data-sonner-toaster],
+  [role="status"],
+  footer nav {
+    display: none !important;
+  }
+  .glass,
+  .glass-strong,
+  .spotlight {
+    background: #fff !important;
+    border: 1px solid #bbb !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  .spotlight::before,
+  .spotlight::after,
+  .ring-aurora::before {
+    display: none !important;
+  }
+  .text-aurora,
+  .text-shine {
+    background: none !important;
+    color: #000 !important;
+  }
+  .hue-chip {
+    color: #000 !important;
+    background: none !important;
+    border-color: #999 !important;
+  }
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  li,
+  article,
+  .spotlight {
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}
+
+@page {
+  margin: 14mm;
+}
