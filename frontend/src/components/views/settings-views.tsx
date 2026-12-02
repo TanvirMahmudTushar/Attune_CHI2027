@@ -252,6 +252,8 @@ export function DataView() {
       `${plural(s.topicIds.length, "topic")}, ${plural(s.seeds.length, "paper")}${s.text.trim() ? ", a description of your work" : ""}${s.avoid.length ? `, ${plural(s.avoid.length, "paper")} marked “less like this”` : ""}`,
     ],
     ["Plans", days.length ? days.map(([d, p]) => `${formatDay(d)} (${plural(p.uids.length, "session")})`).join(", ") : "None yet"],
+    ["Reading list", s.saved.length ? plural(s.saved.length, "saved paper") : "Empty"],
+    ["Private notes", Object.keys(s.notes).length ? `${plural(Object.keys(s.notes).length, "note")}. Never sent anywhere, not even to Ask Pace.` : "None yet"],
     ["Energy and comfort settings", "Your choices on the energy and settings pages"],
     ["Ask Pace", s.aiConsent ? "You agreed to how Ask Pace works. Conversations are kept in memory only and vanish when you close the tab." : "Not used yet"],
     ["Size", `About ${kb} KB in this browser's local storage. The programme itself is also cached so Pace works offline.`],
