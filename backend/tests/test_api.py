@@ -154,6 +154,7 @@ def test_checkin_replans_only_the_rest_of_the_day(client):
     assert plan["wildcard"] is None
     spent = got[1]["energy"]["after"]
     assert plan["budget"] == pytest.approx(spent + 3, abs=0.01)
+    assert plan["energy_used"] <= plan["budget"] + 1e-9  # walking to the next session is counted
 
 
 def test_checkin_with_no_energy_left_frees_the_rest_of_the_day(client):
@@ -164,6 +165,8 @@ def test_checkin_with_no_energy_left_frees_the_rest_of_the_day(client):
     plan = client.post("/v1/plan", json=body).json()
     assert [e["unit"]["uid"] for e in _sessions(plan)] == [first[0]["unit"]["uid"]]
     assert "rest of the day is free" in plan["warnings"][0]
+    small = client.post("/v1/plan", json={**body, "checkin": {**body["checkin"], "energy_left": 0.5}}).json()
+    assert small["warnings"][0].startswith("Nothing still ahead fits about 0.5 energy points")
 
 
 def test_checkin_is_validated(client):

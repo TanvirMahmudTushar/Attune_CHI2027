@@ -218,20 +218,35 @@ def _replan_rest_of_day(snap: Snapshot, body: s.PlanIn, profile: rec.Profile, un
 
     base = _energy_model(snap, body.energy)
     spent = evaluate_day(kept, [], base, rest_windows=p.rest_windows, rest_every_min=body.rest_every_minutes).energy_used if kept else 0.0
+    total = _with_budget(base, round(spent + ck.energy_left, 2))
+    alternatives = [c for c in future if c.value > 0]
     warnings: list[str] = []
     chosen_future: list[Candidate] = []
-    if ck.energy_left >= 0.25 and future:
-        ahead = plan_day(future, _with_budget(base, ck.energy_left), rest_windows=p.rest_windows,
+    result = evaluate_day(kept, alternatives, total, rest_windows=p.rest_windows, rest_every_min=body.rest_every_minutes)
+    # The walk from where you are to the next session is only known once the whole day is put
+    # together, so tighten the budget for what is ahead until the full day fits.
+    allowance = ck.energy_left
+    for _ in range(4):
+        if allowance < 0.25 or not future:
+            break
+        ahead = plan_day(future, _with_budget(base, allowance), rest_windows=p.rest_windows,
                          keep_lunch_free=body.keep_lunch_free, rest_every_min=body.rest_every_minutes)
-        chosen_future = [by_uid[st.unit.uid] for st in ahead.stops]
-        warnings += [w for w in ahead.warnings if not w.startswith("Nothing fits")]
-
-    alternatives = [c for c in future if c.value > 0]
-    result = evaluate_day(kept + chosen_future, alternatives, _with_budget(base, round(spent + ck.energy_left, 2)),
-                          rest_windows=p.rest_windows, rest_every_min=body.rest_every_minutes)
-    lead = (f"Re-planned from {snap.fmt_time(ck.at_ms)} with about {ck.energy_left:g} energy points left."
-            if chosen_future else
-            f"From {snap.fmt_time(ck.at_ms)} the rest of the day is free, so you can recover.")
+        candidate = [by_uid[st.unit.uid] for st in ahead.stops]
+        whole = evaluate_day(kept + candidate, alternatives, total, rest_windows=p.rest_windows,
+                             rest_every_min=body.rest_every_minutes)
+        if whole.energy_used <= total.prefs.budget + 1e-9 or not candidate:
+            chosen_future, result = candidate, whole
+            warnings = [w for w in ahead.warnings if not w.startswith("Nothing fits")]
+            break
+        allowance -= whole.energy_used - total.prefs.budget
+    at = snap.fmt_time(ck.at_ms)
+    if chosen_future:
+        lead = f"Re-planned from {at} with about {ck.energy_left:g} energy points left."
+    elif ck.energy_left >= 0.25 and future:
+        lead = (f"Nothing still ahead fits about {ck.energy_left:g} energy points, so from {at} the rest of "
+                "the day is free to recover.")
+    else:
+        lead = f"From {at} the rest of the day is free, so you can recover."
     result.warnings[:0] = [lead, *warnings]
     return _plan_out(snap, body.day, result, profile, body.interests, include_wildcard=False)
 
