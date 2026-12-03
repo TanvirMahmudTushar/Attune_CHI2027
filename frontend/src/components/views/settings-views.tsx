@@ -132,6 +132,7 @@ export function SettingsView() {
             k="contrast"
             label="Contrast"
             options={[
+              { value: "system", label: "Like my device" },
               { value: "normal", label: "Standard" },
               { value: "more", label: "More contrast" },
             ]}
