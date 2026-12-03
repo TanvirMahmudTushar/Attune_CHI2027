@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Pace in research, please cite it as below."
+title: "Pace: plan CHI around your interests and your energy"
+abstract: >-
+  An accessible, privacy-first conference companion for ACM CHI. Pace builds day plans that fit
+  both what attendees care about and the energy they have, with rest, calm options, a daily
+  wildcard and a first-timer guide. Entry to the CHI 2027 Digital Experience Competition.
+type: software
+authors:
+  - given-names: Tanvir Mahmud
+    family-names: Tushar
+repository-code: "https://github.com/TanvirMahmudTushar/CHI-2027"
+license: MIT
+keywords:
+  - accessibility
+  - conference planning
+  - energy pacing
+  - recommender systems
+  - human-computer interaction
+date-released: 2026-12-03
