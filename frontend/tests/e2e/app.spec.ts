@@ -62,6 +62,17 @@ test("more contrast, calm mode and large text also pass", async ({ page }) => {
   await expectAccessible(page, "now (more contrast, calm, large text)");
 });
 
+test("a device asking for more contrast gets it on the first visit", async ({ page }) => {
+  await page.emulateMedia({ contrast: "more" });
+  await page.goto("/guide");
+  await expect(page.locator("html")).toHaveAttribute("data-contrast", "more");
+  await settled(page);
+  await expectAccessible(page, "guide (device contrast)");
+  await page.goto("/settings");
+  await page.getByRole("radio", { name: "Standard" }).nth(2).click();
+  await expect(page.locator("html")).toHaveAttribute("data-contrast", "normal");
+});
+
 test("the light appearance passes on every main screen", async ({ page }) => {
   await page.goto("/settings");
   await page.getByRole("radio", { name: "Light" }).click();
