@@ -282,6 +282,7 @@ export function DataView() {
       `${plural(s.topicIds.length, "topic")}, ${plural(s.seeds.length, "paper")}${s.text.trim() ? ", a description of your work" : ""}${s.avoid.length ? `, ${plural(s.avoid.length, "paper")} marked “less like this”` : ""}`,
     ],
     ["Plans", days.length ? days.map(([d, p]) => `${formatDay(d)} (${plural(p.uids.length, "session")})`).join(", ") : "None yet"],
+    ["Recently viewed", s.recent.length ? `${plural(s.recent.length, "session or paper", "sessions and papers")} you opened` : "Nothing yet"],
     ["Reading list", s.saved.length ? plural(s.saved.length, "saved paper") : "Empty"],
     ["Private notes", Object.keys(s.notes).length ? `${plural(Object.keys(s.notes).length, "note")}. Never sent anywhere, not even to Ask Pace.` : "None yet"],
     ["Energy and comfort settings", "Your choices on the energy and settings pages"],

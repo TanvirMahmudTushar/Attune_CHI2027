@@ -93,6 +93,12 @@ test("save a paper with a private note, then find both in the reading list", asy
   await expect(page.getByText("Nothing saved yet")).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.getByRole("heading", { name: /From Struggle to Success/ })).toBeVisible();
+
+  await page.goto("/explore");
+  await settled(page);
+  const recent = page.getByRole("region", { name: "Recently viewed" });
+  await expect(recent.getByRole("link", { name: /Paper: From Struggle to Success/ })).toBeVisible();
+  await expectAccessible(page, "explore with recently viewed");
 });
 
 test("keyboard shortcuts open help and move between screens, and can be turned off", async ({ page, isMobile }) => {

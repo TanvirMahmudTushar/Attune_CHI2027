@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark, ChevronRight, LayoutGrid, List, Orbit, Pencil, Search, Sparkles, Users, X } from "lucide-react";
+import { Bookmark, CalendarDays, ChevronRight, FileText, History, LayoutGrid, List, Orbit, Pencil, Search, Sparkles, Users, X } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -284,6 +284,7 @@ export function ExploreView() {
               </Button>
             </Spotlight>
           )}
+          <RecentlyViewed />
           <Topics />
         </>
       )}
@@ -300,5 +301,45 @@ function ReadingListLink() {
         {count > 0 && <span className="rounded-full bg-white/8 px-1.5 font-mono text-xs tabular-nums">{count}</span>}
       </Link>
     </Button>
+  );
+}
+
+/** The last sessions and papers you opened, so you do not have to remember where you saw them. */
+function RecentlyViewed() {
+  const recent = useStore((s) => s.recent);
+  const clearRecent = useStore((s) => s.clearRecent);
+  if (!recent.length) return null;
+  return (
+    <Section
+      title="Recently viewed"
+      id="recent"
+      icon={<History aria-hidden />}
+      aside={
+        <Button variant="ghost" size="sm" onClick={clearRecent}>
+          Clear
+        </Button>
+      }
+    >
+      <ul className="grid gap-2 sm:grid-cols-2">
+        {recent.map((r) => {
+          const paper = r.key.startsWith("i:");
+          const Icon = paper ? FileText : CalendarDays;
+          return (
+            <li key={r.key}>
+              <Link
+                href={paper ? `/paper/${r.key.slice(2)}` : `/session/${r.key}`}
+                className="glass flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-colors hover:bg-white/6"
+              >
+                <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                <span className="line-clamp-2">
+                  <span className="sr-only">{paper ? "Paper: " : "Session: "}</span>
+                  {r.title}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
   );
 }
