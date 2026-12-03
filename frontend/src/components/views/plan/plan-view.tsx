@@ -290,6 +290,9 @@ export function PlanView() {
             {days.map((dd) => {
               const selected = dd === day;
               const has = (plans[dd]?.uids.length ?? 0) > 0;
+              const ev = has ? plans[dd]?.plan : null;
+              const fill = ev ? Math.min(1, ev.energy_used / Math.max(ev.budget, 0.25)) : 0;
+              const over = ev ? ev.energy_used > ev.budget + 1e-9 : false;
               return (
                 <button
                   key={dd}
@@ -317,7 +320,19 @@ export function PlanView() {
                   <span className="relative text-[0.7rem] font-medium tracking-wider uppercase opacity-70">{formatDay(dd, "tab").split(" ")[0]}</span>
                   <span className="relative font-semibold">{formatDay(dd, "tab").split(" ")[1]}</span>
                   {has && <span className={cn("absolute top-2 right-2 size-1.5 rounded-full", selected ? "bg-black" : "bg-mint")} aria-hidden />}
-                  {has && <span className="sr-only">, has a plan</span>}
+                  {ev && (
+                    <span className={cn("absolute inset-x-3 bottom-1.5 h-1 overflow-hidden rounded-full", selected ? "bg-black/15" : "bg-white/10")} aria-hidden>
+                      <span
+                        className={cn("block h-full rounded-full", over ? "bg-destructive" : selected ? "bg-black/70" : "bg-mint")}
+                        style={{ width: `${Math.round(fill * 100)}%` }}
+                      />
+                    </span>
+                  )}
+                  {has && (
+                    <span className="sr-only">
+                      {ev ? `, ${ev.energy_used} of ${ev.budget} energy points planned${over ? ", over budget" : ""}` : ", has a plan"}
+                    </span>
+                  )}
                 </button>
               );
             })}
