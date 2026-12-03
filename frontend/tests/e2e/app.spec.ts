@@ -273,3 +273,30 @@ test("Ask Pace explains itself when no model key is set", async ({ page, request
   const res = await request.post("/api/assistant", { data: { messages: [{ role: "user", content: "hi" }], context: null } });
   expect(res.status()).toBe(503);
 });
+
+test("Ask Pace answers with the configured Groq key", async ({ page, request }, testInfo) => {
+  const status = await (await request.get("/api/assistant")).json();
+  test.skip(!status.enabled, "no GROQ_API_KEY is configured on this server");
+  // One live call is enough to prove the key works; skip the second viewport to save quota.
+  test.skip(testInfo.project.name !== "desktop", "the live model call runs once, on desktop");
+  expect(status.provider).toBe("Groq");
+
+  await page.goto("/ask");
+  await expect(page.getByRole("heading", { name: "Ask anything about CHI." })).toBeVisible();
+  await expect(page.getByText(`AI assistant · ${status.model} on Groq`)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ask Pace is not switched on here" })).toHaveCount(0);
+
+  const res = await request.post("/api/assistant", {
+    data: { messages: [{ role: "user", content: "In one short sentence, what is CHI?" }], context: null },
+    timeout: 90_000,
+  });
+  expect(res.status()).toBe(200);
+  const events = (await res.text())
+    .split("\n")
+    .filter((line) => line.trim())
+    .map((line) => JSON.parse(line) as { type: string; delta?: string; message?: string });
+  const errors = events.filter((e) => e.type === "error").map((e) => e.message);
+  expect(errors, "the model call failed (is the key valid?)").toEqual([]);
+  expect(events.filter((e) => e.type === "text").map((e) => e.delta).join("").trim()).not.toBe("");
+  expect(events.at(-1)?.type).toBe("done");
+});
