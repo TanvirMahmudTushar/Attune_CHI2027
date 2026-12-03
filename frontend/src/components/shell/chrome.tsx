@@ -273,7 +273,7 @@ export function Sidebar() {
 export function MobileTopBar() {
   return (
     <header className="sticky top-0 z-40 lg:hidden print:hidden">
-      <div className="flex h-16 items-center gap-2 border-b border-white/6 bg-black/60 px-4 backdrop-blur-xl">
+      <div className="flex h-16 items-center gap-2 border-b border-white/6 bg-black/60 px-4 backdrop-blur-xl contrast:border-white/30 contrast:bg-background">
         <Link href="/" className="flex items-center gap-2.5 rounded-lg" aria-label="Pace, home">
           <LogoMark size={30} />
           <span className="font-semibold tracking-tight" aria-hidden>
