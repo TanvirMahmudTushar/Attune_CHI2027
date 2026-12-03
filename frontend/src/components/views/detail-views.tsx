@@ -8,6 +8,7 @@ import { CrowdBadge, FormatChip, StatusBadge } from "@/components/pace/badges";
 import { ItemCard, RoomLine } from "@/components/pace/cards";
 import { FormatHelp, InterestToggles, PlanToggle } from "@/components/pace/controls";
 import { NoteEditor, SaveToggle } from "@/components/pace/personal";
+import { ReadAloud } from "@/components/pace/read-aloud";
 import { ShareLink } from "@/components/pace/share-link";
 import { downloadCalendar } from "@/components/views/plan/share-dialog";
 import { BackButton, BackLink, PageHeader, Section } from "@/components/pace/page";
@@ -304,7 +305,8 @@ export function PaperView() {
           {it.abstract && (
             <Section title="Abstract" id="abstract">
               <p className="prose-pace">{it.abstract}</p>
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <ReadAloud text={`${it.title}. ${it.abstract}`} what="abstract" />
                 {it.topic && (
                   <Link href={`/explore/topic/${it.topic.id}`} className="hue-chip inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium" style={hueStyle(topicHue(it.topic.id))}>
                     Topic: {topicName(it.topic.label)}
