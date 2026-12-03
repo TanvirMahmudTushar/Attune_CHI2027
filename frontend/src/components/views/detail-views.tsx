@@ -3,7 +3,7 @@
 import { Award, CalendarDays, CalendarPlus, Check, ExternalLink, Map, MapPin, PlayCircle, Plus, Sparkles, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CrowdBadge, FormatChip, StatusBadge } from "@/components/pace/badges";
 import { ItemCard, RoomLine } from "@/components/pace/cards";
 import { FormatHelp, InterestToggles, PlanToggle } from "@/components/pace/controls";
@@ -91,6 +91,10 @@ export function SessionView() {
   const { uid } = useParams<{ uid: string }>();
   const { data: u, isPending, error, refetch } = useUnit(decodeURIComponent(uid));
   const t = useTimeFormat();
+  const visit = useStore((s) => s.visit);
+  useEffect(() => {
+    if (u) visit({ key: u.uid, title: u.title });
+  }, [u, visit]);
 
   return (
     <>
@@ -220,6 +224,10 @@ export function PaperView() {
   const { data: it, isPending, error, refetch } = useItem(itemId);
   const similar = useSimilar(itemId);
   const [allAuthors, setAllAuthors] = useState(false);
+  const visit = useStore((s) => s.visit);
+  useEffect(() => {
+    if (it) visit({ key: noteKey.item(it.id), title: it.title });
+  }, [it, visit]);
   const authors = it ? (allAuthors ? it.authors : it.authors.slice(0, AUTHORS_SHOWN)) : [];
 
   return (
