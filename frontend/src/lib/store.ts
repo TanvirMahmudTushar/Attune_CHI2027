@@ -26,6 +26,12 @@ export interface SavedItem {
   savedAt: number;
 }
 
+/** A session ("s:12") or paper ("i:42") the person opened, newest first. */
+export interface Recent {
+  key: string;
+  title: string;
+}
+
 /** Notes are keyed by session uid ("s:12", "e:3") or paper ("i:42"). */
 export const noteKey = { item: (id: number) => `i:${id}`, unit: (uid: string) => uid };
 export const NOTE_MAX = 2000;
@@ -114,6 +120,8 @@ export interface Data {
   saved: SavedItem[];
   /** Private notes, only ever on this device. */
   notes: Record<string, string>;
+  /** Sessions and papers opened recently, so nobody has to remember where they saw something. */
+  recent: Recent[];
 }
 
 interface Actions {
@@ -144,6 +152,8 @@ interface Actions {
   toggleSaved: (item: Omit<SavedItem, "savedAt">) => void;
   restoreSaved: (saved: SavedItem[]) => void;
   setNote: (key: string, text: string) => void;
+  visit: (item: Recent) => void;
+  clearRecent: () => void;
   importData: (data: Partial<Data>) => void;
   deleteEverything: () => void;
 }
@@ -163,6 +173,7 @@ const INITIAL: Data = {
   aiConsent: false,
   saved: [],
   notes: {},
+  recent: [],
 };
 
 const without = <T,>(xs: T[], x: T) => xs.filter((y) => y !== x);
@@ -281,6 +292,13 @@ export const useStore = create<Store>()(
             else delete notes[key];
             return { notes };
           }),
+        visit: (item) =>
+          set((s) =>
+            s.recent[0]?.key === item.key
+              ? {}
+              : { recent: [{ key: item.key, title: item.title.slice(0, 300) }, ...s.recent.filter((r) => r.key !== item.key)].slice(0, 12) },
+          ),
+        clearRecent: () => set({ recent: [] }),
         importData: (data) => set(() => ({ ...INITIAL, ...sanitizeImport(data) })),
         deleteEverything: () => {
           set(() => ({ ...INITIAL }));
@@ -310,6 +328,7 @@ export const useStore = create<Store>()(
         aiConsent: s.aiConsent,
         saved: s.saved,
         notes: s.notes,
+        recent: s.recent,
       }),
       // v1 (the first app) stored the same shape plus a light/dark theme; sanitising drops what is gone.
       migrate: (persisted) => sanitizeImport((persisted ?? {}) as Partial<Data>) as Data,
@@ -369,6 +388,7 @@ export function exportData(s: Data): ExportedData {
     aiConsent: s.aiConsent,
     saved: s.saved,
     notes: s.notes,
+    recent: s.recent,
   };
 }
 

@@ -93,6 +93,12 @@ export function sanitizeImport(raw: Partial<Data> | Record<string, unknown>): Pa
         savedAt: typeof v.savedAt === "number" ? v.savedAt : 0,
       }));
   }
+  if (Array.isArray(raw.recent)) {
+    out.recent = raw.recent
+      .filter((v): v is { key: string; title: string } => isObj(v) && typeof v.key === "string" && NOTE_KEY.test(v.key) && typeof v.title === "string")
+      .slice(0, 12)
+      .map((v) => ({ key: v.key, title: v.title.slice(0, 300) }));
+  }
   if (isObj(raw.notes)) {
     out.notes = Object.fromEntries(
       Object.entries(raw.notes)

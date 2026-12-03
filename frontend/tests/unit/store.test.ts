@@ -169,4 +169,16 @@ describe("import is treated as untrusted", () => {
     s.resetComfort();
     expect(useStore.getState().settings).toEqual({ ...DEFAULT_SETTINGS, aiShareContext: false });
   });
+  it("recently viewed keeps the newest first, without repeats, up to 12", () => {
+    const s = useStore.getState();
+    for (let i = 1; i <= 14; i++) s.visit({ key: `i:${i}`, title: `Paper ${i}` });
+    s.visit({ key: "i:5", title: "Paper 5" });
+    const recent = useStore.getState().recent;
+    expect(recent).toHaveLength(12);
+    expect(recent[0]).toEqual({ key: "i:5", title: "Paper 5" });
+    expect(new Set(recent.map((r) => r.key)).size).toBe(12);
+    expect(sanitizeImport({ recent: [{ key: "x", title: "bad" }, { key: "s:2", title: "ok" }] } as never).recent).toEqual([{ key: "s:2", title: "ok" }]);
+    s.clearRecent();
+    expect(useStore.getState().recent).toEqual([]);
+  });
 });
