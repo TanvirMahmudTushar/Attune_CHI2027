@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { Background } from "@/components/shell/background";
 import { MobileDock, MobileTopBar, RouteWatcher, Sidebar } from "@/components/shell/chrome";
 import { ClientOnly } from "@/components/shell/client-only";
@@ -77,7 +78,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <ClientOnly>
                 <LiveUpdates />
               </ClientOnly>
-              {children}
+              {/* Navigations are transitions, so each screen change gently crossfades (see globals.css). */}
+              <ViewTransition default="page">{children}</ViewTransition>
             </main>
             <footer className="mx-auto hidden max-w-5xl px-10 pb-10 text-xs text-subtle lg:block">
               <p>Programme data © ACM CHI, licensed under CC BY-NC-SA 4.0. Pace is open source (MIT) and stores nothing about you on a server.</p>

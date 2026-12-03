@@ -475,6 +475,45 @@ html {
   display: none;
 }
 
+/* Moving between screens: the old page fades out quickly and the new one rises in a few pixels.
+   Only the page content takes part; the sidebar and dock stay still. */
+::view-transition-old(.page) {
+  animation: 120ms ease-out both pace-page-out;
+}
+::view-transition-new(.page) {
+  animation: 220ms cubic-bezier(0.2, 0.7, 0.2, 1) 60ms both pace-page-in;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+@keyframes pace-page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pace-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+:root[data-motion="reduce"]::view-transition-group(*),
+:root[data-motion="reduce"]::view-transition-old(*),
+:root[data-motion="reduce"]::view-transition-new(*),
+:root[data-calm="true"]::view-transition-group(*),
+:root[data-calm="true"]::view-transition-old(*),
+:root[data-calm="true"]::view-transition-new(*) {
+  animation: none !important;
+}
+
 /* Reduced motion: from the OS or from Pace's own setting. */
 @media (prefers-reduced-motion: reduce) {
   *,
