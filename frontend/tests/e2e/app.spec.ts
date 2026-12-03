@@ -112,6 +112,23 @@ test("keyboard shortcuts open help and move between screens, and can be turned o
   await expect(page.getByRole("dialog", { name: "Keyboard shortcuts" })).toHaveCount(0);
 });
 
+test("a mid-day check-in re-plans the rest of today, with undo", async ({ page }) => {
+  await page.goto(`/plan/energy?day=${DAY}`);
+  await page.getByRole("radio", { name: /^High/ }).click({ force: true });
+  await page.getByRole("button", { name: "Build my day" }).click();
+  await page.waitForURL(/\/plan\?day=/);
+  const card = page.getByRole("region", { name: "How much energy do you have left?" });
+  await expect(card).toBeVisible();
+  await expectAccessible(page, "plan with check-in");
+  const before = await page.getByTestId("plan-stop").count();
+  await card.getByRole("button", { name: /^Nothing left/ }).click();
+  await expect(page.getByText("The rest of today is free. Rest well.")).toBeVisible();
+  await expect(page.getByText(/rest of the day is free/).first()).toBeVisible();
+  await expect.poll(() => page.getByTestId("plan-stop").count()).toBeLessThan(before);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByTestId("plan-stop")).toHaveCount(before);
+});
+
 test("skip link moves keyboard focus to the main content", async ({ page, isMobile }) => {
   test.skip(isMobile, "keyboard test");
   await page.goto("/guide");
