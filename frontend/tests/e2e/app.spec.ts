@@ -20,6 +20,17 @@ async function settled(page: Page) {
   await expect(page.getByRole("status").filter({ hasText: /Loading/ })).toHaveCount(0);
 }
 
+/** Screens crossfade for a moment after a navigation; input during that moment goes to the overlay. */
+async function transitioned(page: Page) {
+  await page.waitForFunction(() => {
+    try {
+      return !document.documentElement.matches(":active-view-transition");
+    } catch {
+      return true; // a browser without view transitions
+    }
+  });
+}
+
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => localStorage.clear());
@@ -180,6 +191,7 @@ test("plan a day from topics, then remove a session and undo", async ({ page }) 
 
   await page.getByRole("link", { name: /Next: energy/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "How much energy do you have?" })).toBeFocused();
+  await transitioned(page);
   await page.getByRole("radio", { name: /^Low/ }).click({ force: true });
   await page.getByRole("button", { name: "Build my day" }).click();
 
