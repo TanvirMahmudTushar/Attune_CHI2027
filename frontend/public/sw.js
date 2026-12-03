@@ -7,7 +7,7 @@
  *   through here: plans and settings live in localStorage, and POST requests are never cached.
  * - Ask Attune (/api/*) and the live update stream are never cached.
  */
-const VERSION = "attune-v3";
+const VERSION = "attune-v4";
 const SHELL = `${VERSION}-shell`;
 const STATIC = `${VERSION}-static`;
 const DATA = `${VERSION}-data`;
