@@ -51,7 +51,13 @@ const nextConfig: NextConfig = {
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), interest-cohort=(), browsing-topics=()" },
-      ...(isProd ? [{ key: "Content-Security-Policy", value: csp }] : []),
+      ...(isProd
+        ? [
+            { key: "Content-Security-Policy", value: csp },
+            // Browsers ignore this on plain http, so local `next start` still works.
+            { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+          ]
+        : []),
     ];
     return [
       { source: "/:path*", headers: security },
