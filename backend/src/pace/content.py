@@ -59,6 +59,17 @@ GUIDE_SECTIONS: list[dict[str, object]] = [
             "Big conferences use a lot of energy: walking, crowds, noise and conversation all add up.",
             "Pace estimates how tiring each session may be and plans free time for you. You can change every setting.",
             "Ask the registration desk about quiet rooms and accessibility services. The official accessibility page is linked below.",
+            "If you feel more tired than you planned, tell Pace how much energy you have left. It keeps what you have done and plans the rest of the day again.",
+        ],
+    },
+    {
+        "id": "pace-tools",
+        "title": "Small tools that help",
+        "body": [
+            "Save a paper for later to build a reading list. It works offline and you can copy or download it.",
+            "Write a private note on any session or paper, for example a question to ask. Notes stay on your phone.",
+            "Print your plan or add it to your calendar if you prefer paper or your own calendar app.",
+            "With a keyboard, press ? to see shortcuts. You can turn single-key shortcuts off in Settings.",
         ],
     },
 ]
