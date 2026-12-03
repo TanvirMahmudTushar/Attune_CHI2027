@@ -13,8 +13,10 @@ import { Spotlight } from "@/components/pace/spotlight";
 import { ErrorState, Loading } from "@/components/pace/states";
 import { CountdownRing, DayProgress, NumberTicker } from "@/components/pace/visuals";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { useAssistantStatus, useConferenceNow, useMeta, useNow } from "@/lib/api/queries";
 import type { Unit } from "@/lib/api/types";
+import { announce } from "@/lib/announce";
 import { useTimeFormat } from "@/lib/hooks";
 import { hasInterests, useStore } from "@/lib/store";
 import { dayOf, formatDuration, formatTime, formatUntil, zoneCity, zoneDiffers, zoneName } from "@/lib/time";
@@ -25,6 +27,26 @@ const fade = (i: number) => ({
   animate: { opacity: 1, y: 0 },
   transition: { duration: 0.55, delay: 0.06 * i, ease: [0.16, 1, 0.3, 1] as const },
 });
+
+/** Show only small, quiet rooms: for when crowds and noise are too much right now. */
+function CalmFilter({ on, onChange }: { on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div className="mb-8 flex items-center justify-between gap-4 rounded-2xl bg-white/4 px-4 py-3">
+      <label htmlFor="calm-only" className="text-sm">
+        <span className="font-medium">Calm rooms only</span>
+        <span className="block text-muted-foreground">Small rooms that are usually quiet.</span>
+      </label>
+      <Switch
+        id="calm-only"
+        checked={on}
+        onCheckedChange={(v) => {
+          onChange(v);
+          announce(v ? "Showing calm rooms only." : "Showing all rooms.");
+        }}
+      />
+    </div>
+  );
+}
 
 function UnitList({ units, initial = 4, label }: { units: Unit[]; initial?: number; label: string }) {
   const [all, setAll] = useState(false);
@@ -106,6 +128,10 @@ export function NowView() {
   const { data: meta } = useMeta();
   const nowMs = useConferenceNow(15_000);
   const now = useNow();
+  const [calmOnly, setCalmOnly] = useState(false);
+  const keep = (u: Unit) => !calmOnly || u.crowd === "calm";
+  const happening = (now.data?.happening_now ?? []).filter(keep);
+  const upNext = (now.data?.up_next ?? []).filter(keep);
   const t = useTimeFormat();
   const personal = useStore((s) => hasInterests(s));
   const dismissedIntro = useStore((s) => s.dismissedIntro);
@@ -365,22 +391,25 @@ export function NowView() {
 
       {now.data && (
         <div className="mt-12">
-          {(now.data.happening_now.length > 0 || isConfDay) && (
-            <Section title="Happening now" count={now.data.happening_now.length} id="now">
-              {now.data.happening_now.length ? (
-                <UnitList units={now.data.happening_now} label="Happening now" />
+          <CalmFilter on={calmOnly} onChange={setCalmOnly} />
+          {(happening.length > 0 || isConfDay) && (
+            <Section title="Happening now" count={happening.length} id="now">
+              {happening.length ? (
+                <UnitList units={happening} label="Happening now" />
               ) : (
-                <p className="text-muted-foreground">Nothing is running right now. A good moment for a break.</p>
+                <p className="text-muted-foreground">
+                  {calmOnly && now.data.happening_now.length ? "No calm rooms right now. Try again in the next slot." : "Nothing is running right now. A good moment for a break."}
+                </p>
               )}
             </Section>
           )}
-          {now.data.up_next.length > 0 && (
+          {upNext.length > 0 && (
             <Section
-              title={`Up next at ${t.time(now.data.up_next[0]!.start_ms)}${before || !isConfDay ? `, ${t.day(now.data.up_next[0]!.day)}` : ""}`}
-              count={now.data.up_next.length}
+              title={`Up next at ${t.time(upNext[0]!.start_ms)}${before || !isConfDay ? `, ${t.day(upNext[0]!.day)}` : ""}`}
+              count={upNext.length}
               id="next-slot"
             >
-              <UnitList units={now.data.up_next} label="Up next" />
+              <UnitList units={upNext} label="Up next" />
             </Section>
           )}
         </div>
