@@ -161,4 +161,12 @@ describe("import is treated as untrusted", () => {
     ]);
     expect(out.notes).toEqual({ "i:1": "fine", "s:9": "session" });
   });
+  it("resetting comfort keeps the AI sharing choice", () => {
+    const s = useStore.getState();
+    s.setSetting("theme", "light");
+    s.setSetting("calm", true);
+    s.setSetting("aiShareContext", false);
+    s.resetComfort();
+    expect(useStore.getState().settings).toEqual({ ...DEFAULT_SETTINGS, aiShareContext: false });
+  });
 });

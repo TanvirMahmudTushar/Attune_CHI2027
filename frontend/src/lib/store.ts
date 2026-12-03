@@ -118,6 +118,9 @@ export interface Data {
 
 interface Actions {
   setSetting: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
+  /** Comfort settings back to their defaults; the AI sharing choice is kept. */
+  resetComfort: () => void;
+  restoreSettings: (settings: Settings) => void;
   toggleSeed: (seed: Seed) => void;
   toggleAvoid: (seed: Seed) => void;
   toggleTopic: (id: number) => void;
@@ -192,6 +195,8 @@ export const useStore = create<Store>()(
       return {
         ...INITIAL,
         setSetting: (key, value) => set((s) => ({ settings: { ...s.settings, [key]: value } })),
+        resetComfort: () => set((s) => ({ settings: { ...DEFAULT_SETTINGS, aiShareContext: s.settings.aiShareContext } })),
+        restoreSettings: (settings) => set({ settings }),
         toggleSeed: (seed) =>
           set((s) => ({
             seeds: s.seeds.some((x) => x.id === seed.id) ? s.seeds.filter((x) => x.id !== seed.id) : [...s.seeds, seed].slice(-50),
