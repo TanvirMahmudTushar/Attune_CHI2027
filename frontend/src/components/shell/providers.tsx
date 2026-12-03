@@ -9,7 +9,7 @@ import { ApiError } from "@/lib/api/client";
 import { Announcer } from "@/lib/announce";
 import { useLessMotion } from "@/lib/hooks";
 import { useStore } from "@/lib/store";
-import { applyTheme } from "@/lib/theme";
+import { applyTheme, CONTRAST_QUERY, resolveContrast } from "@/lib/theme";
 // Registers the install-prompt listener early; the browser fires it only once.
 import "@/lib/device";
 
@@ -31,12 +31,21 @@ function ApplySettings() {
   const settings = useStore((s) => s.settings);
   useEffect(() => {
     const el = document.documentElement;
-    el.dataset.contrast = settings.contrast;
     el.dataset.motion = settings.motion;
     el.dataset.calm = String(settings.calm);
     el.dataset.font = settings.font;
     el.style.setProperty("--text-scale", String(settings.textSize / 100));
   }, [settings]);
+
+  const contrast = settings.contrast;
+  useEffect(() => {
+    const apply = () => (document.documentElement.dataset.contrast = resolveContrast(contrast));
+    apply();
+    if (contrast !== "system") return;
+    const mq = window.matchMedia(CONTRAST_QUERY);
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [contrast]);
 
   // "Like my device" follows the OS live, e.g. when it switches to light in the morning.
   const theme = settings.theme;
