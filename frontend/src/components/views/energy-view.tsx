@@ -135,6 +135,7 @@ export function EnergyView() {
             value={energy.level}
             onValueChange={(v) => setEnergy({ level: v as typeof energy.level, budget: v === "custom" ? budget : energy.budget })}
             className="grid gap-3 sm:grid-cols-3"
+            data-tour="energy"
           >
             {(["low", "medium", "high"] as const).map((lvl, i) => {
               const Icon = LEVEL_ICON[lvl];

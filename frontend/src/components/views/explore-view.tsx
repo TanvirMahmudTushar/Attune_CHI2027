@@ -173,7 +173,7 @@ export function ExploreView() {
       />
 
       <div className="mb-10 flex flex-col gap-3 sm:flex-row">
-        <div className="glass flex h-14 flex-1 items-center gap-3 rounded-2xl px-4 focus-within:border-white/25">
+        <div className="glass flex h-14 flex-1 items-center gap-3 rounded-2xl px-4 focus-within:border-white/25" data-tour="search">
           <Search aria-hidden className="size-5 text-subtle" />
           <label htmlFor="explore-q" className="sr-only">
             Search papers, sessions and people

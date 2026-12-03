@@ -1,8 +1,9 @@
 "use client";
 
-import { ChevronRight, Download, RotateCcw, ExternalLink, ShieldCheck, Sparkles, Trash2, Upload } from "lucide-react";
+import { Bot, ChevronRight, Download, RotateCcw, ExternalLink, ShieldCheck, Sparkles, Trash2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useId, useRef, useState, type ReactNode } from "react";
+import { TourButton } from "@/components/atti/tour";
 import { KeepSafe } from "@/components/attune/keep-safe";
 import { BackLink, PageHeader, Section } from "@/components/attune/page";
 import { Spotlight } from "@/components/attune/spotlight";
@@ -54,12 +55,12 @@ function Segmented<K extends keyof Settings>({ k, label, options, help }: { k: K
   );
 }
 
-function Toggle<K extends "calm" | "hideWildcard" | "aiShareContext" | "keyShortcuts">({ k, label, help }: { k: K; label: string; help: string }) {
+function Toggle<K extends "calm" | "hideWildcard" | "aiShareContext" | "keyShortcuts" | "atti" | "attiVoice">({ k, label, help }: { k: K; label: string; help: string }) {
   const value = useStore((s) => s.settings[k]);
   const set = useStore((s) => s.setSetting);
   const id = useId();
   return (
-    <div className="flex items-center justify-between gap-4 py-5 first:pt-0 last:pb-0">
+    <div className="flex items-center justify-between gap-4 py-5 first:pt-0 last:pb-0" data-tour={k === "calm" ? "calm" : undefined}>
       <div>
         <label htmlFor={id} className="font-medium">
           {label}
@@ -160,6 +161,14 @@ export function SettingsView() {
               { value: "12h", label: "2:30 pm" },
             ]}
           />
+        </Spotlight>
+      </Section>
+
+      <Section title="Atti, your guide" id="atti" icon={<Bot aria-hidden />}>
+        <Spotlight className="p-5 sm:p-6">
+          <Toggle k="atti" label="Show Atti" help="The little robot in the corner. It can give you a tour of Attune and tell you what is on next." />
+          <Toggle k="attiVoice" label="Atti speaks" help="Atti reads its words aloud. They are always shown on screen too." />
+          <TourButton />
         </Spotlight>
       </Section>
 

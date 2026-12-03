@@ -28,7 +28,7 @@ function TopicPicker() {
       <p className="mb-4 text-sm text-muted-foreground" id="topics-help">
         Topics come from the abstracts of all {total.toLocaleString("en-GB")} papers and talks. Each shows how many there are.
       </p>
-      <ul className="flex flex-wrap gap-2" aria-describedby="topics-help">
+      <ul className="flex flex-wrap gap-2" aria-describedby="topics-help" data-tour="topics">
         {data.map((t) => {
           const on = topicIds.includes(t.id);
           return (

@@ -66,7 +66,7 @@ function EmptyDay({ day }: { day: string }) {
   const excluded = useStore((s) => s.plans[day]?.excluded ?? NONE);
   return (
     <>
-      <Spotlight className="relative overflow-hidden px-6 py-14 text-center sm:px-10">
+      <Spotlight className="relative overflow-hidden px-6 py-14 text-center sm:px-10" data-tour="plan-empty">
         <div className="pointer-events-none absolute inset-x-0 -top-40 mx-auto size-96 rounded-full bg-[radial-gradient(circle,oklch(0.72_0.19_292/22%),transparent_65%)] blur-2xl" aria-hidden />
         <div className="relative mx-auto max-w-lg">
           <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-white/6">
@@ -129,7 +129,7 @@ function DayPlanView({ day }: { day: string }) {
 
   return (
     <>
-      <Spotlight as="section" aria-label="Day summary" className="relative overflow-hidden p-5 sm:p-7">
+      <Spotlight as="section" aria-label="Day summary" className="relative overflow-hidden p-5 sm:p-7" data-tour="plan-summary">
         <div className="pointer-events-none absolute -top-24 -left-24 size-72 rounded-full bg-[radial-gradient(circle,oklch(0.86_0.15_165/16%),transparent_65%)] blur-2xl" aria-hidden />
         <div className="relative flex flex-col items-center gap-6 sm:flex-row sm:items-center">
           <EnergyRing used={used} budget={budget} size={168} />

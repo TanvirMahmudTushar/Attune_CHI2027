@@ -324,6 +324,199 @@ html {
   }
 }
 
+/* The Attune mark (components/shell/logo.tsx): Atti's head on a tile, in 3D. */
+.attune-mark {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  perspective: 3em;
+}
+.attune-mark-body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(6deg) rotateY(-10deg);
+  transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+/* Still at rest (a running animation costs work on every frame); it leans in when pointed at. */
+a:hover .attune-mark-body,
+a:focus-visible .attune-mark-body {
+  transform: rotateX(-5deg) rotateY(12deg);
+}
+.attune-mark-body > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.attune-mark-body > .atti {
+  position: absolute;
+  left: 4%;
+  top: 6%;
+  transform: translateZ(0.14em);
+}
+
+/* Atti's tour: everything but the feature is dimmed; the feature gets a soft lit edge. */
+.atti-spot {
+  box-shadow:
+    0 0 0 200vmax rgb(0 0 0 / 0.62),
+    0 0 0 2px oklch(0.85 0.12 210 / 0.9),
+    0 0 36px 4px oklch(0.8 0.13 220 / 0.45);
+  transition:
+    transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    width 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    height 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.atti-dim {
+  background: rgb(0 0 0 / 0.62);
+}
+[data-contrast="more"] .atti-spot {
+  box-shadow:
+    0 0 0 200vmax rgb(0 0 0 / 0.75),
+    0 0 0 3px #fff;
+}
+.atti-button:hover .atti,
+.atti-button:focus-visible .atti {
+  transform: translateY(-3px) scale(1.04);
+}
+.atti-button .atti {
+  transition: transform 200ms ease-out;
+}
+
+/* Atti (components/atti/atti.tsx). Moving layers use transform or opacity only, so the GPU
+   composites them without repainting the drawing. Only the companion floats all the time; blinks
+   and glances are short one-off animations started by a shared timer, and the lights pulse only
+   while Atti speaks, so an idle Atti costs next to nothing per frame. */
+.atti {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  --atti-lx: 0;
+  --atti-ly: 0;
+}
+.atti-float,
+.atti-layer,
+.atti-layer > svg,
+.atti-float > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.atti[data-variant="full"]:not(.atti-still) .atti-float {
+  animation: atti-float 4.2s ease-in-out infinite;
+}
+.atti-shadow {
+  position: absolute;
+  width: 40%;
+  height: 7%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.45), transparent);
+}
+.atti:not(.atti-still) .atti-shadow {
+  animation: atti-shadow 4.2s ease-in-out infinite;
+}
+.atti-glow {
+  position: absolute;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.atti-bulb {
+  width: 10%;
+  height: 10%;
+  background: radial-gradient(closest-side, rgb(255 236 160 / 0.95), rgb(255 200 80 / 0.45) 45%, transparent);
+  opacity: 0.8;
+}
+.atti[data-speaking] .atti-bulb {
+  animation: atti-glow 0.9s ease-in-out infinite;
+}
+.atti[data-speaking] .atti-bulb + .atti-bulb {
+  animation-delay: -0.45s;
+}
+.atti-heart {
+  width: 20%;
+  height: 20%;
+  background: radial-gradient(closest-side, rgb(255 200 90 / 0.55), rgb(255 140 70 / 0.18) 55%, transparent);
+  opacity: 0.75;
+}
+.atti[data-speaking] .atti-heart {
+  animation: atti-heartbeat 1.2s ease-in-out infinite;
+}
+.atti-eyes {
+  transform: translate(calc(var(--atti-lx) * 0.035em), calc(var(--atti-ly) * 0.028em));
+  transition: transform 160ms ease-out;
+}
+.atti-look {
+  transition: transform 260ms ease-out;
+}
+.atti[data-glance="l"] .atti-look {
+  transform: translate(-0.03em, 0.006em);
+}
+.atti[data-glance="r"] .atti-look {
+  transform: translate(0.03em, -0.006em);
+}
+.atti[data-mood="think"] .atti-eyes {
+  transform: translate(0.025em, -0.03em);
+}
+.atti[data-blink] .atti-blink {
+  animation: atti-blink 200ms ease-in-out;
+}
+.atti-arc {
+  opacity: 0;
+}
+.atti[data-mood="happy"] .atti-arc {
+  opacity: 1;
+}
+.atti[data-mood="happy"] .atti-pill {
+  opacity: 0;
+}
+.atti-mouth {
+  transform: scaleY(var(--atti-mouth, 1));
+}
+.atti-talking .atti-mouth {
+  animation: atti-talk 0.3s ease-in-out infinite alternate;
+}
+.atti-waving .atti-arm {
+  animation: atti-wave 1.4s ease-in-out 2;
+}
+@keyframes atti-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3.5%); }
+}
+@keyframes atti-shadow {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.84); opacity: 0.7; }
+}
+@keyframes atti-glow {
+  0%, 100% { opacity: 0.45; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+@keyframes atti-heartbeat {
+  0%, 100% { opacity: 0.55; transform: scale(0.9); }
+  15% { opacity: 1; transform: scale(1.12); }
+  30% { opacity: 0.7; transform: scale(0.95); }
+  45% { opacity: 0.95; transform: scale(1.06); }
+}
+@keyframes atti-blink {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.1); }
+}
+@keyframes atti-talk {
+  from { transform: scaleY(0.5); }
+  to { transform: scaleY(1.8); }
+}
+@keyframes atti-wave {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-135deg); }
+  40% { transform: rotate(-110deg); }
+  60% { transform: rotate(-140deg); }
+  80% { transform: rotate(-112deg); }
+}
+
+
+
 @utility text-aurora {
   background: linear-gradient(100deg, #fff 0%, oklch(0.86 0.1 292) 35%, oklch(0.88 0.1 228) 62%, oklch(0.92 0.11 165) 85%, #fff 100%);
   background-size: 200% 100%;

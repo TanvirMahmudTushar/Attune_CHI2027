@@ -52,6 +52,10 @@ export interface Settings {
   aiShareContext: boolean;
   /** Single-key shortcuts ("/", "?", "g" then a letter). Off for speech input users (WCAG 2.1.4). */
   keyShortcuts: boolean;
+  /** Atti, the robot guide in the corner of the screen. */
+  atti: boolean;
+  /** Atti speaks its lines aloud (the text is always shown as well). */
+  attiVoice: boolean;
 }
 
 export interface EnergyPrefs {
@@ -90,6 +94,8 @@ export const DEFAULT_SETTINGS: Settings = {
   clock: "24h",
   aiShareContext: true,
   keyShortcuts: true,
+  atti: true,
+  attiVoice: true,
 };
 
 export const DEFAULT_ENERGY: EnergyPrefs = {

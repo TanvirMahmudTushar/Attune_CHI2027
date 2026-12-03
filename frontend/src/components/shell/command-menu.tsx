@@ -1,6 +1,6 @@
 "use client";
 
-import { Accessibility, BatteryMedium, Bookmark, Clapperboard, Database, Keyboard, FileText, Heart, Leaf, Settings, Sparkles, Type, Users } from "lucide-react";
+import { Accessibility, BatteryMedium, Bot, Bookmark, Clapperboard, Database, Keyboard, FileText, Heart, Leaf, Settings, Sparkles, Type, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "@/components/ui/command";
@@ -11,6 +11,7 @@ import { FORMAT_HUE, FORMAT_ICON, hueStyle } from "@/lib/format";
 import { useDebounced, useDefaultDay, useTimeFormat } from "@/lib/hooks";
 import { useStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
+import { startTour } from "@/components/atti/tour";
 import { setCommandMenuOpen, useCommandMenuOpen } from "./command-state";
 import { NAV } from "./nav";
 import { setShortcutsOpen } from "./shortcuts";
@@ -150,8 +151,18 @@ export function CommandMenu() {
               </CommandGroup>
             )}
 
-            {(!needle || "calm mode quiet plan today text size bigger people".includes(needle)) && (
+            {(!needle || "calm mode quiet plan today text size bigger people tour atti help guide".includes(needle)) && (
               <CommandGroup heading="Actions">
+                <CommandItem
+                  value="tour"
+                  onSelect={() => {
+                    close();
+                    startTour();
+                  }}
+                  className="h-11"
+                >
+                  <Bot aria-hidden /> Take the tour with Atti
+                </CommandItem>
                 {today && (
                   <CommandItem value="plan-today" onSelect={() => go(`/plan/energy?day=${today}`)} className="h-11">
                     <BatteryMedium aria-hidden /> Build a plan for {t.day(today, "long")}

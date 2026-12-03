@@ -177,6 +177,7 @@ function SearchButton({ compact }: { compact?: boolean }) {
         onClick={openCommandMenu}
         className="grid size-11 place-items-center rounded-xl text-muted-foreground transition-colors hover:bg-white/6 hover:text-foreground"
         aria-label="Search and commands"
+        data-tour="command"
       >
         <Search aria-hidden className="size-5" />
       </button>
@@ -187,6 +188,7 @@ function SearchButton({ compact }: { compact?: boolean }) {
       type="button"
       onClick={openCommandMenu}
       className="glass flex h-11 w-full items-center gap-2.5 rounded-xl px-3 text-sm text-muted-foreground transition-colors hover:bg-white/6 hover:text-foreground"
+      data-tour="command"
     >
       <Search aria-hidden className="size-4" />
       <span>Search or ask…</span>

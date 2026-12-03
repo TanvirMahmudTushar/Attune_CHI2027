@@ -70,7 +70,7 @@ function AnswerTurn({ turn }: { turn: Turn }) {
   const working = turn.status === "streaming" && !turn.content;
   return (
     <div className="flex gap-3">
-      <LogoMark size={30} className="mt-0.5" />
+      <LogoMark size={30} className="mt-0.5" still={turn.status !== "streaming"} talking={turn.status === "streaming"} />
       <div className="min-w-0 flex-1">
         <p className="sr-only">Attune said:</p>
         {turn.steps.length > 0 && (
@@ -125,7 +125,7 @@ function AnswerTurn({ turn }: { turn: Turn }) {
 
 function Consent({ onAccept }: { onAccept: () => void }) {
   return (
-    <Spotlight className="ring-aurora mx-auto max-w-2xl p-6 sm:p-8">
+    <Spotlight className="ring-aurora mx-auto max-w-2xl p-6 sm:p-8" data-tour="ask">
       <span className="grid size-12 place-items-center rounded-2xl bg-[oklch(0.72_0.19_292/15%)] text-violet">
         <ShieldCheck aria-hidden className="size-6" />
       </span>
@@ -288,7 +288,7 @@ export function AskView() {
               send(draft);
             }}
           >
-            <div className="glass-strong ring-aurora rounded-2xl p-2">
+            <div className="glass-strong ring-aurora rounded-2xl p-2" data-tour="ask">
               <label htmlFor="ask-input" className="sr-only">
                 Your question
               </label>

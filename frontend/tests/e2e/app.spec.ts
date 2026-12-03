@@ -301,3 +301,35 @@ test("Ask Attune answers with the configured Groq key", async ({ page, request }
   expect(events.filter((e) => e.type === "text").map((e) => e.delta).join("").trim()).not.toBe("");
   expect(events.at(-1)?.type).toBe("done");
 });
+
+test("Atti greets a first visitor and gives the whole tour by keyboard", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Show me around" }).click();
+  const tour = page.getByRole("dialog", { name: "Hello!" });
+  await expect(tour).toBeVisible();
+  await expect(page.locator(".atti-tour[data-ready]")).toBeAttached();
+  await expect(page.getByRole("button", { name: "Next", exact: true })).toBeFocused();
+  await expectAccessible(page, "tour");
+
+  // Step through with Next (a click, then Enter on the focused button), checking each screen opens.
+  const screens = ["/", "/", "/interests", "/plan/energy", "/plan", "/explore", "/ask", "/ask", "/settings", "/guide", "/guide"];
+  for (let i = 0; i < screens.length; i++) {
+    await expect(page.locator(".atti-tour p").first()).toContainText(`${i + 1} of ${screens.length}`);
+    await expect(page.locator(".atti-tour[data-ready]")).toBeAttached({ timeout: 20_000 });
+    await expect.poll(() => new URL(page.url()).pathname).toBe(screens[i]);
+    if (i > 0 && i < screens.length - 1) await expect(page.locator(".atti-spot")).toBeVisible();
+    if (i < screens.length - 1) await (i % 2 ? page.keyboard.press("Enter") : page.getByRole("button", { name: "Next", exact: true }).click());
+  }
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  await expect(page.locator(".atti-tour")).toHaveCount(0);
+});
+
+test("Escape ends Atti's tour at any step", async ({ page }) => {
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Take the tour with Atti" }).click();
+  await expect(page.locator(".atti-tour[data-ready]")).toBeAttached();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator(".atti-tour p").first()).toContainText("2 of");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".atti-tour")).toHaveCount(0);
+});

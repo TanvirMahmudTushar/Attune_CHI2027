@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import Link from "next/link";
 import { ViewTransition } from "react";
+import { AttiCompanion } from "@/components/atti/companion";
+import { AttiTour } from "@/components/atti/tour";
 import { Background } from "@/components/shell/background";
 import { MobileDock, MobileTopBar, RouteWatcher, Sidebar } from "@/components/shell/chrome";
 import { ClientOnly } from "@/components/shell/client-only";
@@ -101,6 +103,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <CommandMenu />
             <Shortcuts />
             <PlanSync />
+            <AttiCompanion />
+            <AttiTour />
           </ClientOnly>
         </Providers>
       </body>
