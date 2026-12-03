@@ -257,8 +257,9 @@ test("suggestions and a paper page work once interests are set", async ({ page }
   await expectAccessible(page, "explore with suggestions");
 
   await firstPaper.click();
-  await expect(page.getByRole("heading", { name: "Abstract" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "More like this" })).toBeVisible();
+  // exact: a suggested paper's title can contain the word "Abstract" too.
+  await expect(page.getByRole("heading", { name: "Abstract", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "More like this", exact: true })).toBeVisible();
   await settled(page);
   await expectAccessible(page, "paper page");
   await page.getByRole("button", { name: "Back" }).click();
