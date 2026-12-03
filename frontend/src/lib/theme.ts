@@ -1,4 +1,11 @@
-import type { Theme } from "./store";
+import type { Settings, Theme } from "./store";
+
+export const CONTRAST_QUERY = "(prefers-contrast: more)";
+
+export function resolveContrast(contrast: Settings["contrast"]): "normal" | "more" {
+  if (contrast !== "system") return contrast;
+  return typeof window !== "undefined" && window.matchMedia?.(CONTRAST_QUERY).matches ? "more" : "normal";
+}
 
 /** Browser chrome colour per theme (address bar, task switcher). Keep in step with globals.css. */
 export const THEME_COLOR = { dark: "#000000", light: "#f6f6f9" } as const;

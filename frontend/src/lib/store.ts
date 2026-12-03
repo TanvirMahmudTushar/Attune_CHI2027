@@ -39,7 +39,8 @@ export const NOTE_MAX = 2000;
 export interface Settings {
   /** Dark is Pace's designed look; light suits bright rooms and some readers with astigmatism. */
   theme: Theme;
-  contrast: "normal" | "more";
+  /** "system" follows the device's Increase contrast setting (prefers-contrast: more). */
+  contrast: "system" | "normal" | "more";
   textSize: 100 | 115 | 130 | 150;
   motion: "system" | "reduce";
   /** "legible" switches every text to Atkinson Hyperlegible Next, designed for low vision. */
@@ -80,7 +81,7 @@ export interface DayPlan {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: "dark",
-  contrast: "normal",
+  contrast: "system",
   textSize: 100,
   motion: "system",
   font: "geist",
