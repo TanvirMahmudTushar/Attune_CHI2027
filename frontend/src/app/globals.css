@@ -248,8 +248,8 @@ html {
   box-shadow:
     inset 0 1px 0 0 var(--glass-highlight),
     var(--glass-shadow);
-  backdrop-filter: blur(18px) saturate(150%);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
 }
 
 @utility glass-strong {
@@ -258,8 +258,8 @@ html {
   box-shadow:
     inset 0 1px 0 0 var(--glass-highlight),
     var(--glass-shadow);
-  backdrop-filter: blur(24px) saturate(160%);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(150%);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
 }
 
 /* A cursor-following light. `--mx`/`--my` are set by <Spotlight>. */
@@ -314,7 +314,7 @@ html {
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    animation: spin-angle 6s linear infinite;
+    /* Still: a spinning conic edge repainted the whole glass card on every frame. */
   }
 }
 
@@ -380,14 +380,13 @@ html {
   background: var(--background);
 }
 
+/* The light is still on purpose. A moving, blurred backdrop made every glass surface re-blur on
+   every frame, which slowed the whole app to a crawl on ordinary laptops. Soft gradients give
+   the same glow without a blur filter. */
 .attune-bg .orb {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(90px);
   opacity: 0.32;
-  mix-blend-mode: screen;
-  animation: var(--animate-aurora);
-  will-change: transform;
 }
 
 .attune-bg .orb-1 {
@@ -395,15 +394,14 @@ html {
   height: 46vmax;
   left: -12vmax;
   top: -18vmax;
-  background: radial-gradient(circle at 30% 30%, var(--aurora-violet), transparent 65%);
+  background: radial-gradient(circle at 30% 30%, var(--aurora-violet), color-mix(in oklch, var(--aurora-violet) 45%, transparent) 30%, color-mix(in oklch, var(--aurora-violet) 12%, transparent) 52%, transparent 70%);
 }
 .attune-bg .orb-2 {
   width: 40vmax;
   height: 40vmax;
   right: -14vmax;
   top: -8vmax;
-  background: radial-gradient(circle at 60% 40%, var(--aurora-sky), transparent 65%);
-  animation-delay: -9s;
+  background: radial-gradient(circle at 60% 40%, var(--aurora-sky), color-mix(in oklch, var(--aurora-sky) 45%, transparent) 30%, color-mix(in oklch, var(--aurora-sky) 12%, transparent) 52%, transparent 70%);
   opacity: 0.22;
 }
 .attune-bg .orb-3 {
@@ -411,8 +409,7 @@ html {
   height: 38vmax;
   left: 28vw;
   bottom: -26vmax;
-  background: radial-gradient(circle at 50% 50%, var(--aurora-mint), transparent 65%);
-  animation-delay: -17s;
+  background: radial-gradient(circle at 50% 50%, var(--aurora-mint), color-mix(in oklch, var(--aurora-mint) 45%, transparent) 30%, color-mix(in oklch, var(--aurora-mint) 12%, transparent) 52%, transparent 70%);
   opacity: 0.14;
 }
 
@@ -438,7 +435,6 @@ html {
 }
 
 [data-theme="light"] .attune-bg .orb {
-  mix-blend-mode: multiply;
   opacity: 0.12;
 }
 [data-theme="light"] .attune-bg .grain {
@@ -451,7 +447,6 @@ html {
 
 /* Calm: no moving light, quieter colour, no glow. */
 [data-calm="true"] .attune-bg .orb {
-  animation: none;
   opacity: 0.1;
 }
 [data-calm="true"] .attune-bg .grid,
@@ -478,10 +473,10 @@ html {
 /* Moving between screens: the old page fades out quickly and the new one rises in a few pixels.
    Only the page content takes part; the sidebar and dock stay still. */
 ::view-transition-old(.page) {
-  animation: 120ms ease-out both attune-page-out;
+  animation: 90ms ease-out both attune-page-out;
 }
 ::view-transition-new(.page) {
-  animation: 220ms cubic-bezier(0.2, 0.7, 0.2, 1) 60ms both attune-page-in;
+  animation: 180ms cubic-bezier(0.2, 0.7, 0.2, 1) 30ms both attune-page-in;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
