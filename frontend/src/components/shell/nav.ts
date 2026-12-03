@@ -15,7 +15,8 @@ export const NAV: NavItem[] = [
     href: "/explore",
     label: "Explore",
     icon: Compass,
-    match: (p) => p.startsWith("/explore") || p.startsWith("/session") || p.startsWith("/paper") || p.startsWith("/interests") || p.startsWith("/saved"),
+    match: (p) =>
+      p.startsWith("/explore") || p.startsWith("/explain") || p.startsWith("/session") || p.startsWith("/paper") || p.startsWith("/interests") || p.startsWith("/saved"),
   },
   { href: "/ask", label: "Ask Pace", icon: Sparkles, match: (p) => p.startsWith("/ask") },
   { href: "/guide", label: "Guide", icon: BookOpen, match: (p) => p.startsWith("/guide") },

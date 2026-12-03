@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, CalendarDays, CalendarPlus, Check, ExternalLink, Map, MapPin, PlayCircle, Plus, Sparkles, Users } from "lucide-react";
+import { Award, CalendarDays, CalendarPlus, Check, Clapperboard, ExternalLink, Map, MapPin, PlayCircle, Plus, Sparkles, Users } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -268,6 +268,11 @@ export function PaperView() {
                 </a>
               </Button>
             )}
+            <Button asChild variant="outline" size="sm">
+              <Link href="/explain">
+                <Clapperboard aria-hidden /> Have the PDF? Explain it as a video
+              </Link>
+            </Button>
           </div>
 
           <div className="mt-4">

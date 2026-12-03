@@ -34,7 +34,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...init,
       headers: {
         Accept: "application/json",
-        ...(init?.body ? { "Content-Type": "application/json" } : {}),
+        ...(init?.body && !(init.body instanceof Blob) ? { "Content-Type": "application/json" } : {}),
         ...init?.headers,
       },
     });
@@ -56,6 +56,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     if (res.status >= 500) detail = "The server had a problem. Please try again in a moment.";
     throw new ApiError(res.status, title, detail);
   }
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 
@@ -63,6 +64,12 @@ export const api = {
   get: <T>(path: string, signal?: AbortSignal) => request<T>(path, { signal }),
   post: <T>(path: string, body: unknown, signal?: AbortSignal) =>
     request<T>(path, { method: "POST", body: JSON.stringify(body), signal }),
+  /** Sends a file as the raw request body (e.g. a PDF to explain) and reads the JSON reply. */
+  upload: <T>(path: string, file: Blob, signal?: AbortSignal) =>
+    request<T>(path, { method: "POST", body: file, signal, headers: { "Content-Type": file.type || "application/pdf" } }),
+  del: (path: string) => request<void>(path, { method: "DELETE" }).catch((err) => {
+    if (!(err instanceof ApiError && err.status === 404)) throw err;
+  }),
   /** POST that returns a file (e.g. the .ics calendar). */
   async postBlob(path: string, body: unknown): Promise<Blob> {
     let res: Response;

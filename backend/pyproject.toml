@@ -22,6 +22,17 @@ dependencies = [
 [project.optional-dependencies]
 # High-quality on-device-class embeddings via ONNX Runtime (no PyTorch).
 ml = ["fastembed>=0.4"]
+# Paper explainer: upload a PDF, get a 3Blue1Brown-style narrated video. Also needs ffmpeg on PATH
+# (and, on a headless Linux server, an X display such as xvfb-run for ManimGL's OpenGL renderer).
+explainer = [
+    "manimgl>=1.7",
+    "setuptools>=70,<81",  # ManimGL 1.7 still imports pkg_resources at start-up
+    "langchain-core>=0.3",
+    "langchain-groq>=0.3",
+    "langgraph>=0.4",
+    "pypdf>=5",
+    "piper-tts>=1.3",
+]
 
 [project.scripts]
 pace = "pace.cli:main"

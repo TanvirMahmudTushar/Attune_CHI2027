@@ -1,7 +1,8 @@
 """Pure-ASGI middleware (no BaseHTTPMiddleware, so streaming/SSE is never buffered).
 
 * SecurityHeaders — strict defaults for an API that serves JSON only.
-* BodyLimit — rejects oversized bodies before they reach the app.
+* BodyLimit — rejects oversized bodies before they reach the app (a few POST paths, such as the
+  paper upload, may have a larger limit of their own).
 * RateLimit — sliding window per client. The client key is an HMAC of the IP with a random salt that
   lives only in memory and rotates every 24 h: IPs are never stored, logged or recoverable.
 * AccessLog — method, path, status, latency. No IPs, no query strings, no bodies, no user agents.
@@ -69,16 +70,18 @@ class SecurityHeaders:
 
 
 class BodyLimit:
-    def __init__(self, app: ASGIApp, max_bytes: int) -> None:
+    def __init__(self, app: ASGIApp, max_bytes: int, overrides: dict[str, int] | None = None) -> None:
         self.app = app
         self.max_bytes = max_bytes
+        self.overrides = overrides or {}  # exact POST path → its own limit
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
+        limit = self.overrides.get(scope["path"], self.max_bytes) if scope["method"] == "POST" else self.max_bytes
         for k, v in scope.get("headers", []):
-            if k == b"content-length" and v.isdigit() and int(v) > self.max_bytes:
-                return await _send_problem(send, 413, "Request too large", f"Bodies are limited to {self.max_bytes} bytes.")
+            if k == b"content-length" and v.isdigit() and int(v) > limit:
+                return await _send_problem(send, 413, "Request too large", f"Bodies are limited to {limit} bytes.")
         received = 0
 
         async def limited() -> Message:
@@ -86,14 +89,14 @@ class BodyLimit:
             message = await receive()
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
-                if received > self.max_bytes:
+                if received > limit:
                     raise _TooLarge
             return message
 
         try:
             await self.app(scope, limited, send)
         except _TooLarge:
-            await _send_problem(send, 413, "Request too large", f"Bodies are limited to {self.max_bytes} bytes.")
+            await _send_problem(send, 413, "Request too large", f"Bodies are limited to {limit} bytes.")
 
 
 class _TooLarge(Exception):

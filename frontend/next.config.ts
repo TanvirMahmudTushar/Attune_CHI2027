@@ -13,6 +13,8 @@ const csp = [
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
+  // Paper explainer videos and captions come from the API (same origin through the rewrite).
+  `media-src 'self'${PUBLIC_API ? ` ${new URL(PUBLIC_API).origin}` : ""}`,
   "font-src 'self'",
   `connect-src 'self'${PUBLIC_API ? ` ${new URL(PUBLIC_API).origin}` : ""}`,
   "worker-src 'self'",

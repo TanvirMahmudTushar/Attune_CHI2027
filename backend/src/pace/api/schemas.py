@@ -383,3 +383,42 @@ class NowOut(Model):
     happening_now: list[UnitOut]
     up_next: list[UnitOut]
     next_break: TimelineEntry | None
+
+
+# ---- paper explainer -----------------------------------------------------------------------------
+class ExplainerStage(Model):
+    id: str
+    label: str
+
+
+class ExplainerStatusOut(Model):
+    enabled: bool
+    reason: str | None = Field(None, description="Why it is off, when it is")
+    model: str
+    max_mb: int
+    max_pages: int
+    ttl_minutes: int
+    stages: list[ExplainerStage]
+
+
+class ExplainerChapterOut(Model):
+    index: int
+    heading: str
+    start: float
+    end: float
+    narration: str
+
+
+class ExplainerJobOut(Model):
+    id: str
+    state: Literal["queued", "running", "done", "failed"]
+    stage: str
+    progress: float = Field(ge=0, le=1)
+    message: str
+    error: str | None
+    title: str | None = None
+    duration: float | None = None
+    chapters: list[ExplainerChapterOut] = []
+    video_url: str | None = None
+    captions_url: str | None = None
+    expires_in_s: int | None = Field(None, description="Seconds until the video is deleted, once it is ready")

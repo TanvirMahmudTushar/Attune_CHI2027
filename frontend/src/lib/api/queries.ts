@@ -3,9 +3,9 @@
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { energyIn, interestsOf, META_KEY, useInterestsPayload, useStore } from "../store";
-import { api, qs } from "./client";
+import { api, ApiError, qs } from "./client";
 import type {
-  Day, EvaluateRequest, Guide, ItemDetail, Meta, Now, Person, Plan, PlanCheck, PlanRequest, PlanStop,
+  Day, EvaluateRequest, ExplainerJob, ExplainerStatus, Guide, ItemDetail, Meta, Now, Person, Plan, PlanCheck, PlanRequest, PlanStop,
   Recommendation, RecommendResult, SearchResult, Topic, UnitDetail, WildcardResult,
 } from "./types";
 
@@ -243,3 +243,24 @@ export function useConferenceNow(everyMs = 30_000): number | null {
   const offset = Date.parse(data.now) - dataUpdatedAt;
   return tick + offset;
 }
+
+// ---- paper explainer --------------------------------------------------------------------------------
+
+export const useExplainerStatus = () =>
+  useQuery({
+    queryKey: ["explainer-status"],
+    queryFn: ({ signal }) => api.get<ExplainerStatus>("/v1/explainer", signal),
+    staleTime: 5 * 60_000,
+    retry: 1,
+  });
+
+/** Follows a video being made: every 2 s while it is in progress, then not at all. */
+export const useExplainerJob = (id: string | null) =>
+  useQuery({
+    queryKey: ["explainer-job", id],
+    queryFn: ({ signal }) => api.get<ExplainerJob>(`/v1/explainer/${encodeURIComponent(id!)}`, signal),
+    enabled: !!id,
+    refetchInterval: (q) => (q.state.data && (q.state.data.state === "done" || q.state.data.state === "failed") ? false : 2000),
+    refetchIntervalInBackground: true,
+    retry: (count, err) => !(err instanceof ApiError && err.status === 404) && count < 3,
+  });

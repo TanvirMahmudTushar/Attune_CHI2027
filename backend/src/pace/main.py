@@ -11,10 +11,11 @@ from fastapi.middleware.gzip import GZipMiddleware
 
 from pace import __version__
 from pace.api import errors
-from pace.api.routes import discover, live, plan, programme, system
+from pace.api.routes import discover, explainer, live, plan, programme, system
 from pace.clock import Clock
 from pace.config import Settings, get_settings
 from pace.engine import Engine
+from pace.explainer.jobs import ExplainerService
 from pace.logging import configure_logging
 from pace.middleware import AccessLog, BodyLimit, RateLimit, SecurityHeaders
 
@@ -27,6 +28,8 @@ DESCRIPTION = """
 * **Explainable** — every recommendation and every energy number says *why*.
 * **Optimal** — day plans are solved exactly (dynamic programming) under your energy budget.
 * **Offline-friendly** — ETag-cached programme bundle and int8 vectors for on-device use.
+* **Paper explainer** — upload a PDF and an agent turns its key ideas into a short, narrated,
+  animated video with captions (optional: needs a Groq key, the `explainer` extra and ffmpeg).
 
 Programme data © ACM CHI, licensed under CC BY-NC-SA 4.0.
 """
@@ -36,6 +39,7 @@ TAGS = [
     {"name": "discover", "description": "Topics, hybrid search, recommendations, wildcards and people."},
     {"name": "programme", "description": "Sessions, items, what's on now, offline bundles."},
     {"name": "live & guide", "description": "Live updates and the plain-language first-timer guide."},
+    {"name": "explainer", "description": "Upload a paper (PDF) and get a narrated, animated explainer video."},
     {"name": "system", "description": "Health, readiness and service metadata."},
 ]
 
@@ -47,9 +51,11 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await app.state.engine.start()
+        await app.state.explainer.start()
         try:
             yield
         finally:
+            await app.state.explainer.stop()
             await app.state.engine.stop()
 
     app = FastAPI(
@@ -68,19 +74,21 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
     app.state.engine = engine or Engine(settings)
     app.state.clock = Clock(settings.simulated_now)
     app.state.bundle_cache = {}
+    app.state.explainer = ExplainerService(settings)
 
     errors.install(app)
-    for module in (plan, discover, programme, live, system):
+    for module in (plan, discover, programme, live, explainer, system):
         app.include_router(module.router)
 
     # Added innermost → outermost.
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.add_middleware(
-        CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"],
+        CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST", "DELETE"],
         allow_headers=["Content-Type", "If-None-Match"], expose_headers=["ETag", "X-Pace-Count", "X-Pace-Dim", "X-Pace-Model"],
         allow_credentials=False, max_age=600,
     )
-    app.add_middleware(BodyLimit, max_bytes=settings.max_body_bytes)
+    app.add_middleware(BodyLimit, max_bytes=settings.max_body_bytes,
+                       overrides={explainer.UPLOAD_PATH: settings.explainer_max_mb * 1024 * 1024})
     app.add_middleware(RateLimit, per_minute=settings.rate_limit_per_minute)
     app.add_middleware(SecurityHeaders)
     app.add_middleware(AccessLog)

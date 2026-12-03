@@ -204,3 +204,32 @@ export interface Guide { formats: FormatGuide[]; sections: GuideSection[]; acces
 export interface Now { now: string; happening_now: Unit[]; up_next: Unit[]; next_break: TimelineEntry | null }
 
 export interface Person { person_id: number; name: string; institution: string | null; items: Item[]; why: string }
+
+// ---- paper explainer -------------------------------------------------------------------------------
+
+export interface ExplainerStatus {
+  enabled: boolean;
+  reason: string | null;
+  model: string;
+  max_mb: number;
+  max_pages: number;
+  ttl_minutes: number;
+  stages: { id: string; label: string }[];
+}
+
+export interface ExplainerChapter { index: number; heading: string; start: number; end: number; narration: string }
+
+export interface ExplainerJob {
+  id: string;
+  state: "queued" | "running" | "done" | "failed";
+  stage: string;
+  progress: number;
+  message: string;
+  error: string | null;
+  title: string | null;
+  duration: number | null;
+  chapters: ExplainerChapter[];
+  video_url: string | null;
+  captions_url: string | null;
+  expires_in_s: number | null;
+}
