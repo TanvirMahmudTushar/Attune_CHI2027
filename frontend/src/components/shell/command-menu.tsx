@@ -31,7 +31,7 @@ function isTyping(el: EventTarget | null) {
   return !!t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
 }
 
-/** ⌘K / Ctrl+K (or "/"): search the programme, jump anywhere, run a command, or ask Pace. */
+/** ⌘K / Ctrl+K (or "/"): search the programme, jump anywhere, run a command, or ask Attune. */
 export function CommandMenu() {
   const open = useCommandMenuOpen();
   const router = useRouter();
@@ -82,13 +82,13 @@ export function CommandMenu() {
     <Dialog open={open} onOpenChange={(o) => (o ? setCommandMenuOpen(true) : close())}>
       <DialogContent showCloseButton={false} className="top-[12%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl">
         <DialogTitle className="sr-only">Search and commands</DialogTitle>
-        <DialogDescription className="sr-only">Search the programme, go to a screen, run a command or ask Pace a question.</DialogDescription>
+        <DialogDescription className="sr-only">Search the programme, go to a screen, run a command or ask Attune a question.</DialogDescription>
         <Command shouldFilter={false} loop className="rounded-none! bg-transparent p-1.5">
           <CommandInput value={q} onValueChange={setQ} placeholder="Search papers, sessions, people… or ask anything" className="h-11 text-[0.95rem]" />
           <CommandList className="max-h-[min(62vh,30rem)] px-0.5 pb-1">
             {needle && ai.data?.enabled && (
-              <CommandGroup heading="Ask Pace">
-                <CommandItem value="ask-pace" onSelect={() => go(`/ask?q=${encodeURIComponent(q.trim())}`)} className="h-11">
+              <CommandGroup heading="Ask Attune">
+                <CommandItem value="ask-attune" onSelect={() => go(`/ask?q=${encodeURIComponent(q.trim())}`)} className="h-11">
                   <Sparkles className="text-violet" aria-hidden />
                   <span className="truncate">
                     Ask: <span className="text-foreground">“{q.trim()}”</span>

@@ -1,16 +1,16 @@
 "use client";
 
-import { CheckinCard } from "@/components/pace/checkin";
+import { CheckinCard } from "@/components/attune/checkin";
 import { useQueries } from "@tanstack/react-query";
 import { BatteryMedium, CalendarPlus, ChevronDown, Footprints, Hourglass, Printer, RefreshCw, Sparkles, TriangleAlert, Undo2, WifiOff } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ItemCard } from "@/components/pace/cards";
-import { EnergyRing } from "@/components/pace/energy-ring";
-import { PageHeader } from "@/components/pace/page";
-import { Spotlight } from "@/components/pace/spotlight";
-import { ErrorState, Loading } from "@/components/pace/states";
+import { ItemCard } from "@/components/attune/cards";
+import { EnergyRing } from "@/components/attune/energy-ring";
+import { PageHeader } from "@/components/attune/page";
+import { Spotlight } from "@/components/attune/spotlight";
+import { ErrorState, Loading } from "@/components/attune/states";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { fetchUnit, useBuildPlan, useConferenceNow, useMeta } from "@/lib/api/queries";
@@ -39,7 +39,7 @@ function RemovedList({ day, uids }: { day: string; uids: string[] }) {
         </CollapsibleTrigger>
       </h2>
       <CollapsibleContent className="px-4 pb-4">
-        <p className="mb-3 text-xs text-subtle">Pace will not suggest these again when you rebuild this day.</p>
+        <p className="mb-3 text-xs text-subtle">Attune will not suggest these again when you rebuild this day.</p>
         <ul className="space-y-2">
           {recent.map((uid, i) => {
             const u = results[i]?.data;
@@ -74,7 +74,7 @@ function EmptyDay({ day }: { day: string }) {
           </span>
           <h2 className="mt-5 text-2xl font-semibold tracking-tight">No plan for {formatDay(day, "long")} yet</h2>
           <p className="mt-3 text-muted-foreground">
-            Pace picks sessions that match your interests and fit your energy, with breaks built in. You can change everything afterwards.
+            Attune picks sessions that match your interests and fit your energy, with breaks built in. You can change everything afterwards.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2">
             <Button asChild size="lg">
@@ -88,7 +88,7 @@ function EmptyDay({ day }: { day: string }) {
               </Button>
             )}
           </div>
-          {!personal && <p className="mt-4 text-xs text-subtle">Without interests, Pace plans a taste of CHI: a keynote, demos and other good first sessions.</p>}
+          {!personal && <p className="mt-4 text-xs text-subtle">Without interests, Attune plans a taste of CHI: a keynote, demos and other good first sessions.</p>}
         </div>
       </Spotlight>
       {excluded.length > 0 && <RemovedList day={day} uids={excluded} />}

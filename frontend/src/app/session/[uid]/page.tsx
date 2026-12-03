@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PageSkeleton } from "@/components/pace/states";
+import { PageSkeleton } from "@/components/attune/states";
 import { ClientOnly } from "@/components/shell/client-only";
 import { SessionView } from "@/components/views/detail-views";
 

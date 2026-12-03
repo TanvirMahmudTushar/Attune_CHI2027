@@ -1,4 +1,4 @@
-// Mirrors backend/src/pace/api/schemas.py. Keep the two in step.
+// Mirrors backend/src/attune/api/schemas.py. Keep the two in step.
 
 export type Format =
   | "keynote" | "papers" | "journal" | "case_study" | "altchi" | "invited_talk" | "late_breaking"

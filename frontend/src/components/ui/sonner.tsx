@@ -3,7 +3,7 @@
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
-/** Pace is always dark, so the toaster is too. Toasts stay 10 s so there is time to press Undo. */
+/** Attune is always dark, so the toaster is too. Toasts stay 10 s so there is time to press Undo. */
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner

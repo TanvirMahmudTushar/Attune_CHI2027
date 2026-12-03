@@ -1,5 +1,5 @@
 name: Something does not work
-description: Report a bug in Pace
+description: Report a bug in Attune
 labels: [bug]
 body:
   - type: markdown

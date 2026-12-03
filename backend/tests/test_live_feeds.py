@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from pace.api import schemas as s
-from pace.config import BACKEND_ROOT
-from pace.feed.client import VersionInfo
-from pace.intelligence.embedder import LexicalEmbedder
-from pace.services import plan
-from pace.snapshot import build_snapshot
+from attune.api import schemas as s
+from attune.config import BACKEND_ROOT
+from attune.feed.client import VersionInfo
+from attune.intelligence.embedder import LexicalEmbedder
+from attune.services import plan
+from attune.snapshot import build_snapshot
 
 FEEDS = BACKEND_ROOT / ".cache" / "feeds"
 
@@ -19,7 +19,7 @@ FEEDS = BACKEND_ROOT / ".cache" / "feeds"
 def _load(edition: str):
     path = FEEDS / f"{edition}.json"
     if not path.exists():
-        pytest.skip(f"{path} not cached (run: pace fetch --edition {edition})")
+        pytest.skip(f"{path} not cached (run: attune fetch --edition {edition})")
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 

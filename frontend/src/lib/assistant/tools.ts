@@ -1,11 +1,11 @@
 /**
- * Tools the language model can call. Every one reads the public CHI programme through the Pace
+ * Tools the language model can call. Every one reads the public CHI programme through the Attune
  * API; none of them can change anything, see other people's data or reach the open web.
  * Results are trimmed hard so the model gets facts, not noise.
  */
 import type { Guide, Item, ItemDetail, Meta, Now, Person, RecommendResult, SearchResult, Topic, Unit, UnitDetail } from "../api/types";
 
-export const PACE_API_URL = (process.env.PACE_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
+export const ATTUNE_API_URL = (process.env.ATTUNE_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 
 export interface ToolContext {
   interests: { item_ids: number[]; topic_ids: number[]; text: string | null; avoid_item_ids: number[] } | null;
@@ -27,9 +27,9 @@ export interface ToolOutcome {
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const clip = (s: string | null | undefined, n: number) => (s ? (s.length > n ? `${s.slice(0, n).trimEnd()}…` : s) : undefined);
 
-async function pace<T>(path: string, signal: AbortSignal, body?: unknown): Promise<T> {
+async function attune<T>(path: string, signal: AbortSignal, body?: unknown): Promise<T> {
   const timeout = AbortSignal.timeout(12_000);
-  const res = await fetch(`${PACE_API_URL}${path}`, {
+  const res = await fetch(`${ATTUNE_API_URL}${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: { Accept: "application/json", ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -146,7 +146,7 @@ export const TOOL_DEFS = [
     type: "function",
     function: {
       name: "recommend_for_me",
-      description: "Personal, diversified recommendations from the interests the person chose in Pace. Each comes with a one-line reason.",
+      description: "Personal, diversified recommendations from the interests the person chose in Attune. Each comes with a one-line reason.",
       parameters: {
         type: "object",
         properties: {
@@ -241,7 +241,7 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
       if (!q) return { result: json({ error: "Empty query." }), refs: noRefs() };
       const sp = new URLSearchParams({ q, limit: String(limit(12, 8)) });
       if (day) sp.set("day", day);
-      const r = await pace<SearchResult>(`/v1/search?${sp}`, ctx.signal);
+      const r = await attune<SearchResult>(`/v1/search?${sp}`, ctx.signal);
       return {
         result: json({ papers: r.items.map(itemBrief), sessions: r.sessions.map(unitBrief) }),
         refs: { items: r.items, units: r.sessions },
@@ -249,7 +249,7 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
     }
     case "sessions_at": {
       if (!day) return { result: json({ error: "day must be YYYY-MM-DD" }), refs: noRefs() };
-      const units = await pace<Unit[]>(`/v1/schedule?day=${day}`, ctx.signal);
+      const units = await attune<Unit[]>(`/v1/schedule?day=${day}`, ctx.signal);
       let picked = units.filter((u) => u.format !== "break");
       const time = typeof args.time === "string" && /^\d{1,2}:\d{2}$/.test(args.time) ? args.time.padStart(5, "0") : undefined;
       if (time) {
@@ -269,7 +269,7 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
       return { result: json({ day, time: time ?? null, total: picked.length, sessions: shown.map(unitBrief) }), refs: { items: [], units: shown } };
     }
     case "whats_on_now": {
-      const n = await pace<Now>("/v1/now?limit=12", ctx.signal);
+      const n = await attune<Now>("/v1/now?limit=12", ctx.signal);
       return {
         result: json({
           now: n.now,
@@ -283,7 +283,7 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
     case "get_session": {
       const uid = typeof args.uid === "string" && /^[se]:\d{1,12}$/.test(args.uid) ? args.uid : null;
       if (!uid) return { result: json({ error: "uid looks like 's:123' or 'e:45'." }), refs: noRefs() };
-      const u = await pace<UnitDetail>(`/v1/units/${encodeURIComponent(uid)}`, ctx.signal);
+      const u = await attune<UnitDetail>(`/v1/units/${encodeURIComponent(uid)}`, ctx.signal);
       return {
         result: json({
           ...unitBrief(u),
@@ -299,7 +299,7 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
     case "get_paper": {
       const id = Number.isInteger(args.id) ? (args.id as number) : Number(args.id);
       if (!Number.isInteger(id)) return { result: json({ error: "id must be an integer." }), refs: noRefs() };
-      const it = await pace<ItemDetail>(`/v1/items/${id}`, ctx.signal);
+      const it = await attune<ItemDetail>(`/v1/items/${id}`, ctx.signal);
       return {
         result: json({
           ...itemBrief(it),
@@ -318,11 +318,11 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
       const i = ctx.interests;
       if (!i || i.item_ids.length + i.topic_ids.length === 0) {
         return {
-          result: json({ error: "The person has not chosen interests in Pace, or chose not to share them. Suggest they pick a few at /interests." }),
+          result: json({ error: "The person has not chosen interests in Attune, or chose not to share them. Suggest they pick a few at /interests." }),
           refs: noRefs(),
         };
       }
-      const r = await pace<RecommendResult>("/v1/recommendations", ctx.signal, { interests: i, limit: limit(10, 6), diversity: 0.35, days: day ? [day] : null });
+      const r = await attune<RecommendResult>("/v1/recommendations", ctx.signal, { interests: i, limit: limit(10, 6), diversity: 0.35, days: day ? [day] : null });
       return {
         result: json(r.recommendations.map((x) => ({ ...itemBrief(x.item), why: x.why }))),
         refs: { items: r.recommendations.map((x) => x.item), units: [] },
@@ -333,23 +333,23 @@ export async function runTool(name: string, args: Record<string, unknown>, ctx: 
       if (!i || i.item_ids.length + i.topic_ids.length === 0) {
         return { result: json({ error: "No interests shared." }), refs: noRefs() };
       }
-      const people = await pace<Person[]>("/v1/people", ctx.signal, { interests: i, limit: 6 });
+      const people = await attune<Person[]>("/v1/people", ctx.signal, { interests: i, limit: 6 });
       return {
         result: json(people.map((p) => ({ name: p.name, institution: p.institution, why: p.why, papers: p.items.slice(0, 2).map((it) => ({ id: it.id, title: it.title })) }))),
         refs: { items: people.flatMap((p) => p.items.slice(0, 1)), units: [] },
       };
     }
     case "list_topics": {
-      const topics = await pace<Topic[]>("/v1/topics?examples=0", ctx.signal);
+      const topics = await attune<Topic[]>("/v1/topics?examples=0", ctx.signal);
       return { result: json(topics.map((t) => ({ id: t.id, label: t.label, papers: t.size }))), refs: noRefs() };
     }
     case "get_topic": {
       const id = Number.isInteger(args.id) ? (args.id as number) : -1;
-      const t = await pace<Topic>(`/v1/topics/${id}?limit=${limit(12, 8)}`, ctx.signal);
+      const t = await attune<Topic>(`/v1/topics/${id}?limit=${limit(12, 8)}`, ctx.signal);
       return { result: json({ id: t.id, label: t.label, terms: t.terms.slice(0, 8), papers: t.examples.map(itemBrief) }), refs: { items: t.examples, units: [] } };
     }
     case "conference_guide": {
-      const g = await pace<Guide>("/v1/guide", ctx.signal);
+      const g = await attune<Guide>("/v1/guide", ctx.signal);
       return {
         result: json({
           sections: g.sections.map((s) => ({ title: s.title, points: s.body })),
@@ -371,7 +371,7 @@ let metaCache: { at: number; meta: Meta; topics: Map<number, string> } | null = 
 
 export async function conferenceFacts(signal: AbortSignal): Promise<{ meta: Meta; topics: Map<number, string> }> {
   if (metaCache && Date.now() - metaCache.at < 60_000) return metaCache;
-  const [meta, topics] = await Promise.all([pace<Meta>("/v1/meta", signal), pace<Topic[]>("/v1/topics?examples=0", signal).catch(() => [] as Topic[])]);
+  const [meta, topics] = await Promise.all([attune<Meta>("/v1/meta", signal), attune<Topic[]>("/v1/topics?examples=0", signal).catch(() => [] as Topic[])]);
   metaCache = { at: Date.now(), meta, topics: new Map(topics.map((t) => [t.id, t.label])) };
   return metaCache;
 }

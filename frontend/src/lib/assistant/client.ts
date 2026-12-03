@@ -28,7 +28,7 @@ interface AskState {
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-/** What Ask Pace may know about the person: only when they allow it, and only what helps. */
+/** What Ask Attune may know about the person: only when they allow it, and only what helps. */
 function sharedContext(): AskRequest["context"] {
   const s = useStore.getState();
   if (!s.settings.aiShareContext) return null;
@@ -96,7 +96,7 @@ export const useAsk = create<AskState>()((set, get) => {
           signal: controller.signal,
         });
         if (!res.ok || !res.body) {
-          let detail = "Ask Pace could not answer right now.";
+          let detail = "Ask Attune could not answer right now.";
           try {
             detail = ((await res.json()) as { detail?: string }).detail ?? detail;
           } catch {
@@ -151,7 +151,7 @@ export const useAsk = create<AskState>()((set, get) => {
         if ((err as Error).name === "AbortError") {
           patch(answer.id, (t) => ({ ...t, status: "stopped" }));
         } else {
-          patch(answer.id, (t) => ({ ...t, status: "error", error: "You seem to be offline. Ask Pace needs a connection." }));
+          patch(answer.id, (t) => ({ ...t, status: "error", error: "You seem to be offline. Ask Attune needs a connection." }));
         }
       } finally {
         set({ busy: false, controller: null });

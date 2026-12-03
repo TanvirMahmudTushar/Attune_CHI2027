@@ -4,11 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
-import { UnitCard } from "@/components/pace/cards";
-import { EnergyRing } from "@/components/pace/energy-ring";
-import { PageHeader } from "@/components/pace/page";
-import { Spotlight } from "@/components/pace/spotlight";
-import { ErrorState, Loading } from "@/components/pace/states";
+import { UnitCard } from "@/components/attune/cards";
+import { EnergyRing } from "@/components/attune/energy-ring";
+import { PageHeader } from "@/components/attune/page";
+import { Spotlight } from "@/components/attune/spotlight";
+import { ErrorState, Loading } from "@/components/attune/states";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api/client";
 import { useMeta } from "@/lib/api/queries";
@@ -52,7 +52,7 @@ export function SharedView() {
   };
 
   if (!shared) {
-    return <PageHeader title="Shared plan" lead="This link does not contain a plan Pace can read. Ask the person to share it again." />;
+    return <PageHeader title="Shared plan" lead="This link does not contain a plan Attune can read. Ask the person to share it again." />;
   }
 
   const sessions = preview.data?.timeline.filter((e) => e.kind === "session" && e.unit) ?? [];

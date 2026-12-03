@@ -1,5 +1,5 @@
 /** Public project links, in one place. */
-const REPO = "https://github.com/TanvirMahmudTushar/CHI-2027";
+const REPO = "https://github.com/TanvirMahmudTushar/Attune_CHI2027";
 
 export const SITE = {
   repo: REPO,

@@ -25,7 +25,7 @@ export const GO_KEYS: Record<string, { href: string; label: string }> = {
   n: { href: "/", label: "Now" },
   p: { href: "/plan", label: "My plan" },
   e: { href: "/explore", label: "Explore" },
-  a: { href: "/ask", label: "Ask Pace" },
+  a: { href: "/ask", label: "Ask Attune" },
   g: { href: "/guide", label: "Guide" },
   r: { href: "/saved", label: "Reading list" },
   s: { href: "/settings", label: "Settings" },

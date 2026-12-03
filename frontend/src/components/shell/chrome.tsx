@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useRef } from "react";
-import { EnergyRing } from "@/components/pace/energy-ring";
+import { EnergyRing } from "@/components/attune/energy-ring";
 import { Kbd } from "@/components/ui/kbd";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useConferenceNow, useMeta } from "@/lib/api/queries";
@@ -221,13 +221,13 @@ function ConferenceLabel() {
 
 export function Sidebar() {
   return (
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[17.5rem] p-3 lg:block print:hidden" aria-label="Pace">
+    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[17.5rem] p-3 lg:block print:hidden" aria-label="Attune">
       <div className="glass flex h-full flex-col rounded-3xl p-4">
         <Link href="/" className="flex items-center gap-3 rounded-xl px-1 py-1">
           <LogoMark size={36} />
           <span className="leading-tight">
-            <span className="block text-[1.05rem] font-semibold tracking-tight">Pace</span>
-            <span className="block text-xs text-subtle">CHI at your pace</span>
+            <span className="block text-[1.05rem] font-semibold tracking-tight">Attune</span>
+            <span className="block text-xs text-subtle">CHI, tuned to you</span>
             <span className="sr-only">, home</span>
           </span>
         </Link>
@@ -274,10 +274,10 @@ export function MobileTopBar() {
   return (
     <header className="sticky top-0 z-40 lg:hidden print:hidden">
       <div className="flex h-16 items-center gap-2 border-b border-white/6 bg-black/60 px-4 backdrop-blur-xl contrast:border-white/30 contrast:bg-background">
-        <Link href="/" className="flex items-center gap-2.5 rounded-lg" aria-label="Pace, home">
+        <Link href="/" className="flex items-center gap-2.5 rounded-lg" aria-label="Attune, home">
           <LogoMark size={30} />
           <span className="font-semibold tracking-tight" aria-hidden>
-            Pace
+            Attune
           </span>
         </Link>
         <ClientOnly>
@@ -324,7 +324,7 @@ function DockLinks() {
                 />
               )}
               <Icon aria-hidden className={cn("relative size-5", current && item.href === "/ask" && "text-violet")} strokeWidth={current ? 2.3 : 2} />
-              <span className="relative">{item.label === "Ask Pace" ? "Ask" : item.label}</span>
+              <span className="relative">{item.label === "Ask Attune" ? "Ask" : item.label}</span>
             </Link>
           </li>
         );

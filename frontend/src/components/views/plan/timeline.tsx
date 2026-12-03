@@ -4,9 +4,9 @@ import { ArrowLeftRight, ChevronDown, Coffee, Footprints, MapPin, NotebookPen, P
 import { motion } from "motion/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CrowdBadge, FormatChip, StatusBadge } from "@/components/pace/badges";
-import { RoomLine } from "@/components/pace/cards";
-import { Spotlight } from "@/components/pace/spotlight";
+import { CrowdBadge, FormatChip, StatusBadge } from "@/components/attune/badges";
+import { RoomLine } from "@/components/attune/cards";
+import { Spotlight } from "@/components/attune/spotlight";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";

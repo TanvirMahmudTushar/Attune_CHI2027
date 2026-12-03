@@ -4,10 +4,10 @@ import random
 
 import pytest
 
-from pace.domain.formats import Format
-from pace.domain.models import Status, Unit, UnitKind
-from pace.planner.energy import EnergyModel, EnergyPrefs, Sensitivity, WalkTier, walk_tier
-from pace.planner.planner import Candidate, Q, evaluate_day, plan_day
+from attune.domain.formats import Format
+from attune.domain.models import Status, Unit, UnitKind
+from attune.planner.energy import EnergyModel, EnergyPrefs, Sensitivity, WalkTier, walk_tier
+from attune.planner.planner import Candidate, Q, evaluate_day, plan_day
 
 
 def _candidates(snap, day="2027-05-10", value=1.0):
@@ -112,8 +112,8 @@ def test_dp_matches_brute_force(snap, seed):
 
 
 def test_rest_labels_are_honest():
-    from pace.domain.models import RestWindow
-    from pace.planner.planner import rest_label
+    from attune.domain.models import RestWindow
+    from attune.planner.planner import rest_label
 
     h = 3_600_000
     windows = (RestWindow(1 * h, int(1.5 * h), "break"), RestWindow(3 * h, int(4.5 * h), "lunch"))

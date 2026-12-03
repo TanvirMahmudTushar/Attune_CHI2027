@@ -20,21 +20,21 @@ const serif = Instrument_Serif({ variable: "--font-instrument-serif", subsets: [
 const atkinson = Atkinson_Hyperlegible_Next({ variable: "--font-atkinson", subsets: ["latin", "latin-ext"], display: "swap", preload: false, adjustFontFallback: false });
 
 export const metadata: Metadata = {
-  title: { default: "Pace · CHI at your pace", template: "%s · Pace" },
+  title: { default: "Attune · CHI, tuned to you", template: "%s · Attune" },
   description: "Plan CHI around your interests and your energy. Private, offline-capable, no login.",
-  applicationName: "Pace",
+  applicationName: "Attune",
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
     apple: "/apple-touch-icon.png",
   },
-  appleWebApp: { capable: true, title: "Pace", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Attune", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
   // Absolute links in previews; set NEXT_PUBLIC_SITE_URL to the public address when deploying.
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
   openGraph: {
     type: "website",
-    siteName: "Pace",
-    title: "Pace · CHI at your pace",
+    siteName: "Attune",
+    title: "Attune · CHI, tuned to you",
     description: "Plan CHI around your interests and your energy. Private, offline-capable, no login.",
   },
   twitter: { card: "summary_large_image" },
@@ -82,8 +82,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <ViewTransition default="page">{children}</ViewTransition>
             </main>
             <footer className="mx-auto hidden max-w-5xl px-10 pb-10 text-xs text-subtle lg:block">
-              <p>Programme data © ACM CHI, licensed under CC BY-NC-SA 4.0. Pace is open source (MIT) and stores nothing about you on a server.</p>
-              <nav aria-label="About Pace" className="mt-2 flex gap-4">
+              <p>Programme data © ACM CHI, licensed under CC BY-NC-SA 4.0. Attune is open source (MIT) and stores nothing about you on a server.</p>
+              <nav aria-label="About Attune" className="mt-2 flex gap-4">
                 <Link href="/about#accessibility" className="underline-offset-4 hover:text-foreground hover:underline">
                   Accessibility
                 </Link>

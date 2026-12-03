@@ -1,8 +1,8 @@
 {
-  "name": "pace-app",
+  "name": "attune-app",
   "version": "0.2.0",
   "private": true,
-  "description": "Pace: plan CHI around your interests and your energy. Private, offline-capable, no login. Next.js + shadcn/ui, with an optional gpt-oss-120b assistant on Groq.",
+  "description": "Attune: plan CHI around your interests and your energy. Private, offline-capable, no login. Next.js + shadcn/ui, with an optional gpt-oss-120b assistant on Groq.",
   "license": "MIT",
   "engines": {
     "node": ">=22.12"

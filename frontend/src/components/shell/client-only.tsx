@@ -4,9 +4,9 @@ import { Suspense, use, type ReactNode } from "react";
 import { browser } from "react-dom";
 
 function BrowserGate({ children }: { children: ReactNode }) {
-  // Everything personal in Pace lives in this browser's storage, so these views render only here.
+  // Everything personal in Attune lives in this browser's storage, so these views render only here.
   // During prerendering this suspends and the fallback becomes the initial HTML.
-  use(browser("Pace reads your plan and settings from this device's storage."));
+  use(browser("Attune reads your plan and settings from this device's storage."));
   return <>{children}</>;
 }
 

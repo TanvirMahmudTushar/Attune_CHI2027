@@ -18,11 +18,11 @@ export const NAV: NavItem[] = [
     match: (p) =>
       p.startsWith("/explore") || p.startsWith("/explain") || p.startsWith("/session") || p.startsWith("/paper") || p.startsWith("/interests") || p.startsWith("/saved"),
   },
-  { href: "/ask", label: "Ask Pace", icon: Sparkles, match: (p) => p.startsWith("/ask") },
+  { href: "/ask", label: "Ask Attune", icon: Sparkles, match: (p) => p.startsWith("/ask") },
   { href: "/guide", label: "Guide", icon: BookOpen, match: (p) => p.startsWith("/guide") },
 ];
 
-// True once the person has moved between screens inside Pace (not on the first page load).
+// True once the person has moved between screens inside Attune (not on the first page load).
 let navigated = false;
 export const hasNavigated = () => navigated;
 export const markNavigated = () => {

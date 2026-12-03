@@ -6,9 +6,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import Markdown from "react-markdown";
-import { PlanToggle } from "@/components/pace/controls";
-import { PageHeader } from "@/components/pace/page";
-import { Spotlight } from "@/components/pace/spotlight";
+import { PlanToggle } from "@/components/attune/controls";
+import { PageHeader } from "@/components/attune/page";
+import { Spotlight } from "@/components/attune/spotlight";
 import { LogoMark } from "@/components/shell/logo";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -72,9 +72,9 @@ function AnswerTurn({ turn }: { turn: Turn }) {
     <div className="flex gap-3">
       <LogoMark size={30} className="mt-0.5" />
       <div className="min-w-0 flex-1">
-        <p className="sr-only">Pace said:</p>
+        <p className="sr-only">Attune said:</p>
         {turn.steps.length > 0 && (
-          <ul className="mb-3 flex flex-wrap gap-1.5" aria-label="What Pace looked up">
+          <ul className="mb-3 flex flex-wrap gap-1.5" aria-label="What Attune looked up">
             {turn.steps.map((s, i) => {
               const live = working && i === turn.steps.length - 1;
               return (
@@ -131,9 +131,9 @@ function Consent({ onAccept }: { onAccept: () => void }) {
       </span>
       <h2 className="mt-4 text-xl font-semibold">Before you ask</h2>
       <ul className="mt-3 space-y-2 text-[0.95rem] text-muted-foreground">
-        <li>• Ask Pace uses OpenAI&apos;s open-weight model gpt-oss-120b, run by Groq, a company outside Pace.</li>
+        <li>• Ask Attune uses OpenAI&apos;s open-weight model gpt-oss-120b, run by Groq, a company outside Attune.</li>
         <li>• Your question is sent to Groq to write the answer. If you allow it below, your interests and plan are sent too, so answers fit you.</li>
-        <li>• Pace stores nothing: no accounts, no logs of your questions. Groq does not keep API inputs by default.</li>
+        <li>• Attune stores nothing: no accounts, no logs of your questions. Groq does not keep API inputs by default.</li>
         <li>• Answers come from the CHI programme, but a model can still make mistakes. Check times and rooms before you go.</li>
         <li>• Do not type personal details such as your name, email or health information.</li>
       </ul>
@@ -183,7 +183,7 @@ export function AskView() {
   useEffect(() => {
     if (!last || last.role !== "assistant") return;
     if (lastStatus === "done") announce(`Answer ready. ${last.content.replace(/[*_#`[\]]|\(\/[^)]*\)/g, "").slice(0, 400)}`);
-    if (lastStatus === "error") announce(last.error ?? "Ask Pace could not answer.");
+    if (lastStatus === "error") announce(last.error ?? "Ask Attune could not answer.");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastStatus]);
 
@@ -198,7 +198,7 @@ export function AskView() {
   return (
     <>
       <PageHeader
-        title="Ask Pace"
+        title="Ask Attune"
         eyebrow={
           <span className="inline-flex items-center gap-2">
             <Sparkles aria-hidden className="size-3.5 text-violet" /> AI assistant · {status.data?.model ?? "openai/gpt-oss-120b"} on Groq
@@ -221,12 +221,12 @@ export function AskView() {
 
       {status.isPending ? null : !enabled ? (
         <Spotlight className="mx-auto max-w-2xl p-6 sm:p-8">
-          <h2 className="text-xl font-semibold">Ask Pace is not switched on here</h2>
+          <h2 className="text-xl font-semibold">Ask Attune is not switched on here</h2>
           <p className="mt-2 text-muted-foreground">
-            This server has no model key, so the assistant is off. Everything else in Pace works without it: search the programme, build an energy-aware plan and read the guide.
+            This server has no model key, so the assistant is off. Everything else in Attune works without it: search the programme, build an energy-aware plan and read the guide.
           </p>
           <p className="mt-3 text-sm text-subtle">
-            For the person running Pace: set <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs">GROQ_API_KEY</code> in{" "}
+            For the person running Attune: set <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs">GROQ_API_KEY</code> in{" "}
             <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs">frontend/.env.local</code> and restart.
           </p>
           <div className="mt-5 flex flex-wrap gap-2">
@@ -336,7 +336,7 @@ export function AskView() {
 
       <p className="mx-auto mt-10 flex max-w-3xl items-start gap-2 text-xs text-subtle">
         <FileText aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-        Ask Pace runs gpt-oss-120b on Groq. Questions are not stored by Pace. It can make mistakes, so check important details on the session page.
+        Ask Attune runs gpt-oss-120b on Groq. Questions are not stored by Attune. It can make mistakes, so check important details on the session page.
       </p>
     </>
   );

@@ -22,7 +22,7 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: "1"
       # Show the CHI 2026 programme as if it were running live, like the demo.
-      PACE_SIMULATED_NOW: "2026-04-14T10:45:00+02:00"
+      ATTUNE_SIMULATED_NOW: "2026-04-14T10:45:00+02:00"
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,14 +42,14 @@ jobs:
         uses: actions/cache@v6
         with:
           path: backend/.cache
-          key: pace-cache-v1-${{ hashFiles('backend/uv.lock') }}
-          restore-keys: pace-cache-v1-
+          key: attune-cache-v1-${{ hashFiles('backend/uv.lock') }}
+          restore-keys: attune-cache-v1-
 
       - name: Start the API
         working-directory: backend
         run: |
           uv sync --locked --extra ml
-          nohup uv run pace serve --port 8000 > ../api.log 2>&1 &
+          nohup uv run attune serve --port 8000 > ../api.log 2>&1 &
           for i in $(seq 1 180); do
             curl -sf http://127.0.0.1:8000/ready > /dev/null && echo "API ready after ${i}x5s" && exit 0
             sleep 5

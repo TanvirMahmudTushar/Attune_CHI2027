@@ -48,7 +48,7 @@ for (const [path, heading] of [
   ["/settings/data", "Your data"],
   ["/session/s:224941", "Accessibility in Everyday Life"],
   ["/saved", "Reading list"],
-  ["/about", "About Pace"],
+  ["/about", "About Attune"],
 ] as const) {
   test(`${path} has a heading and no WCAG 2.2 AA violations`, async ({ page }) => {
     await page.goto(path);
@@ -265,16 +265,16 @@ test("suggestions and a paper page work once interests are set", async ({ page }
   await expect(page).toHaveURL(/\/explore/);
 });
 
-test("Ask Pace explains itself when no model key is set", async ({ page, request }) => {
+test("Ask Attune explains itself when no model key is set", async ({ page, request }) => {
   const status = await (await request.get("/api/assistant")).json();
   test.skip(status.enabled, "a model key is configured on this server");
   await page.goto("/ask");
-  await expect(page.getByRole("heading", { name: "Ask Pace is not switched on here" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ask Attune is not switched on here" })).toBeVisible();
   const res = await request.post("/api/assistant", { data: { messages: [{ role: "user", content: "hi" }], context: null } });
   expect(res.status()).toBe(503);
 });
 
-test("Ask Pace answers with the configured Groq key", async ({ page, request }, testInfo) => {
+test("Ask Attune answers with the configured Groq key", async ({ page, request }, testInfo) => {
   const status = await (await request.get("/api/assistant")).json();
   test.skip(!status.enabled, "no GROQ_API_KEY is configured on this server");
   // One live call is enough to prove the key works; skip the second viewport to save quota.
@@ -284,7 +284,7 @@ test("Ask Pace answers with the configured Groq key", async ({ page, request }, 
   await page.goto("/ask");
   await expect(page.getByRole("heading", { name: "Ask anything about CHI." })).toBeVisible();
   await expect(page.getByText(`AI assistant · ${status.model} on Groq`)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Ask Pace is not switched on here" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Ask Attune is not switched on here" })).toHaveCount(0);
 
   const res = await request.post("/api/assistant", {
     data: { messages: [{ role: "user", content: "In one short sentence, what is CHI?" }], context: null },

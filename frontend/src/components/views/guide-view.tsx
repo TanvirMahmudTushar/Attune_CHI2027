@@ -2,21 +2,21 @@
 
 import { Accessibility, Armchair, BatteryMedium, BookOpen, Coffee, ExternalLink, Footprints, Headphones, HeartHandshake, MessagesSquare, Sun, Users } from "lucide-react";
 import Link from "next/link";
-import { FormatChip } from "@/components/pace/badges";
-import { PageHeader } from "@/components/pace/page";
-import { Spotlight } from "@/components/pace/spotlight";
-import { ErrorState, Loading } from "@/components/pace/states";
+import { FormatChip } from "@/components/attune/badges";
+import { PageHeader } from "@/components/attune/page";
+import { Spotlight } from "@/components/attune/spotlight";
+import { ErrorState, Loading } from "@/components/attune/states";
 import { Button } from "@/components/ui/button";
 import { useGuide } from "@/lib/api/queries";
 
 const ENERGY_SECTION = {
   id: "energy",
-  title: "How Pace estimates energy",
+  title: "How Attune estimates energy",
   body: [
     "Each day has a budget of energy points: low is 6, medium is 10 and high is 14. You choose.",
     "A 90-minute paper session costs about 3 points. Posters and demos cost a little more, because you stand and talk. Longer sessions cost more, but not twice as much for twice the time.",
     "Busy rooms add a little, walking to another floor or building adds a little, and back-to-back sessions with no time between them add a little. A break of 45 minutes or more gives a little back.",
-    "You can tell Pace that crowds, walking or talking tire you more or less than most people. Every number in a plan explains where it comes from.",
+    "You can tell Attune that crowds, walking or talking tire you more or less than most people. Every number in a plan explains where it comes from.",
     "These are estimates to help you pace yourself. They are not medical advice, and you know your body best.",
   ],
 };
@@ -148,7 +148,7 @@ export function GuideView() {
               </Link>{" "}
               or{" "}
               <Link className="font-medium text-foreground underline underline-offset-4" href="/ask">
-                ask Pace a question
+                ask Attune a question
               </Link>
               .
             </p>

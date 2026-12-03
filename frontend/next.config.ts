@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
-/** Where the Pace API (FastAPI, ../backend) runs. The browser reaches it through /v1 rewrites. */
-const PACE_API_URL = (process.env.PACE_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
-/** Optional: a deployed API the browser calls directly (needs PACE_CORS_ORIGINS on the API). */
-const PUBLIC_API = (process.env.NEXT_PUBLIC_PACE_API ?? "").replace(/\/$/, "");
+/** Where the Attune API (FastAPI, ../backend) runs. The browser reaches it through /v1 rewrites. */
+const ATTUNE_API_URL = (process.env.ATTUNE_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
+/** Optional: a deployed API the browser calls directly (needs ATTUNE_CORS_ORIGINS on the API). */
+const PUBLIC_API = (process.env.NEXT_PUBLIC_ATTUNE_API ?? "").replace(/\/$/, "");
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -44,7 +44,7 @@ const nextConfig: NextConfig = {
     },
   },
   async rewrites() {
-    return [{ source: "/v1/:path*", destination: `${PACE_API_URL}/v1/:path*` }];
+    return [{ source: "/v1/:path*", destination: `${ATTUNE_API_URL}/v1/:path*` }];
   },
   async headers() {
     const security = [

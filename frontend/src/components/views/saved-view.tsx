@@ -2,9 +2,9 @@
 
 import { Bookmark, Copy, Download, ExternalLink, NotebookPen, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { BackLink, PageHeader, Section } from "@/components/pace/page";
-import { Spotlight } from "@/components/pace/spotlight";
-import { Empty } from "@/components/pace/states";
+import { BackLink, PageHeader, Section } from "@/components/attune/page";
+import { Spotlight } from "@/components/attune/spotlight";
+import { Empty } from "@/components/attune/states";
 import { Button } from "@/components/ui/button";
 import { useUnit } from "@/lib/api/queries";
 import { plural } from "@/lib/labels";

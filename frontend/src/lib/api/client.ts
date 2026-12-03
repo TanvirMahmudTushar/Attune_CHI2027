@@ -1,11 +1,11 @@
 /**
- * Tiny fetch wrapper for the Pace API. Errors follow RFC 9457 (problem+json).
+ * Tiny fetch wrapper for the Attune API. Errors follow RFC 9457 (problem+json).
  *
  * By default the browser calls the same origin and Next.js rewrites `/v1/*` to the API
- * (see next.config.ts). Set NEXT_PUBLIC_PACE_API to call a deployed API directly instead.
+ * (see next.config.ts). Set NEXT_PUBLIC_ATTUNE_API to call a deployed API directly instead.
  */
 
-const BASE = (process.env.NEXT_PUBLIC_PACE_API ?? "").replace(/\/$/, "");
+const BASE = (process.env.NEXT_PUBLIC_ATTUNE_API ?? "").replace(/\/$/, "");
 
 export class ApiError extends Error {
   constructor(
@@ -40,7 +40,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     });
   } catch (err) {
     if ((err as Error).name === "AbortError") throw err;
-    throw new ApiError(0, "Offline", "Pace could not reach the server. Your saved plan still works.");
+    throw new ApiError(0, "Offline", "Attune could not reach the server. Your saved plan still works.");
   }
   if (!res.ok) {
     let title = res.statusText || "Error";

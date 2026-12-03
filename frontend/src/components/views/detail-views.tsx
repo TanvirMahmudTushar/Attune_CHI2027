@@ -4,16 +4,16 @@ import { Award, CalendarDays, CalendarPlus, Check, Clapperboard, ExternalLink, M
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { CrowdBadge, FormatChip, StatusBadge } from "@/components/pace/badges";
-import { ItemCard, RoomLine } from "@/components/pace/cards";
-import { FormatHelp, InterestToggles, PlanToggle } from "@/components/pace/controls";
-import { NoteEditor, SaveToggle } from "@/components/pace/personal";
-import { ReadAloud } from "@/components/pace/read-aloud";
-import { ShareLink } from "@/components/pace/share-link";
+import { CrowdBadge, FormatChip, StatusBadge } from "@/components/attune/badges";
+import { ItemCard, RoomLine } from "@/components/attune/cards";
+import { FormatHelp, InterestToggles, PlanToggle } from "@/components/attune/controls";
+import { NoteEditor, SaveToggle } from "@/components/attune/personal";
+import { ReadAloud } from "@/components/attune/read-aloud";
+import { ShareLink } from "@/components/attune/share-link";
 import { downloadCalendar } from "@/components/views/plan/share-dialog";
-import { BackButton, BackLink, PageHeader, Section } from "@/components/pace/page";
-import { Spotlight } from "@/components/pace/spotlight";
-import { ErrorState, Loading } from "@/components/pace/states";
+import { BackButton, BackLink, PageHeader, Section } from "@/components/attune/page";
+import { Spotlight } from "@/components/attune/spotlight";
+import { ErrorState, Loading } from "@/components/attune/states";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useItem, useSimilar, useTopic, useUnit } from "@/lib/api/queries";
@@ -190,7 +190,7 @@ export function SessionView() {
 
           {u.description && (
             <Section title="About this session" id="about">
-              <p className="prose-pace">{u.description}</p>
+              <p className="prose-attune">{u.description}</p>
             </Section>
           )}
 
@@ -309,7 +309,7 @@ export function PaperView() {
 
           {it.abstract && (
             <Section title="Abstract" id="abstract">
-              <p className="prose-pace">{it.abstract}</p>
+              <p className="prose-attune">{it.abstract}</p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <ReadAloud text={`${it.title}. ${it.abstract}`} what="abstract" />
                 {it.topic && (

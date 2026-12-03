@@ -12,12 +12,12 @@ from zoneinfo import ZoneInfo
 import pytest
 from fastapi.testclient import TestClient
 
-from pace.config import Settings
-from pace.engine import Engine
-from pace.feed.client import VersionInfo
-from pace.intelligence.embedder import LexicalEmbedder
-from pace.main import create_app
-from pace.snapshot import Snapshot, build_snapshot
+from attune.config import Settings
+from attune.engine import Engine
+from attune.feed.client import VersionInfo
+from attune.intelligence.embedder import LexicalEmbedder
+from attune.main import create_app
+from attune.snapshot import Snapshot, build_snapshot
 
 TZ = ZoneInfo("America/New_York")
 
@@ -170,6 +170,6 @@ def wait_ready(client: TestClient, timeout: float = 60) -> None:
 
 @pytest.fixture(scope="session")
 def client(tmp_path_factory: pytest.TempPathFactory, raw_feed: dict[str, Any]):
-    with make_client(tmp_path_factory.mktemp("pace"), raw_feed) as c:
+    with make_client(tmp_path_factory.mktemp("attune"), raw_feed) as c:
         wait_ready(c)
         yield c

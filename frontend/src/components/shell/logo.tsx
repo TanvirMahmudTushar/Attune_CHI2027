@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { cn } from "@/lib/utils";
 
-/** The Pace mark: a path with three resting points, lit by the aurora. Decorative. */
+/** The Attune mark: a path with three resting points, lit by the aurora. Decorative. */
 export function LogoMark({ className, size = 32 }: { className?: string; size?: number }) {
   // Unique ids per instance: a gradient inside a hidden copy (e.g. the desktop rail on a phone)
   // would otherwise be referenced and render nothing.

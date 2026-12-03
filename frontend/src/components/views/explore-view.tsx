@@ -5,12 +5,12 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ItemCard, UnitCard } from "@/components/pace/cards";
-import { InterestToggles } from "@/components/pace/controls";
-import { PageHeader, Section } from "@/components/pace/page";
-import { Spotlight } from "@/components/pace/spotlight";
-import { ErrorState, Loading } from "@/components/pace/states";
-import { TopicMap } from "@/components/pace/topic-map";
+import { ItemCard, UnitCard } from "@/components/attune/cards";
+import { InterestToggles } from "@/components/attune/controls";
+import { PageHeader, Section } from "@/components/attune/page";
+import { Spotlight } from "@/components/attune/spotlight";
+import { ErrorState, Loading } from "@/components/attune/states";
+import { TopicMap } from "@/components/attune/topic-map";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -168,7 +168,7 @@ export function ExploreView() {
       <PageHeader
         title="Explore"
         eyebrow="The whole programme"
-        lead="Search every paper, session and author, or let Pace suggest work close to yours."
+        lead="Search every paper, session and author, or let Attune suggest work close to yours."
         actions={<ReadingListLink />}
       />
 
@@ -276,7 +276,7 @@ export function ExploreView() {
               <h2 id="pers-h" className="text-xl font-semibold">
                 Get suggestions for you
               </h2>
-              <p className="mt-2 max-w-xl text-muted-foreground">Choose a few topics or papers and Pace will suggest work close to yours, and some that is a little different.</p>
+              <p className="mt-2 max-w-xl text-muted-foreground">Choose a few topics or papers and Attune will suggest work close to yours, and some that is a little different.</p>
               <Button asChild className="mt-5">
                 <Link href="/interests">
                   <Sparkles aria-hidden /> Choose my interests

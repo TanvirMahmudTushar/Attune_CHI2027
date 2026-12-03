@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from pace.config import Settings
-from pace.explainer import captions, checks
-from pace.explainer.jobs import ExplainerService, Job, _Quota, friendly_error
-from pace.explainer.models import (
+from attune.config import Settings
+from attune.explainer import captions, checks
+from attune.explainer.jobs import ExplainerService, Job, _Quota, friendly_error
+from attune.explainer.models import (
     Bar,
     Chapter,
     ChunkNotes,
@@ -24,16 +24,16 @@ from pace.explainer.models import (
     Scene,
     Storyboard,
 )
-from pace.explainer.pdf import PaperError, chunks, clean, drop_references, looks_like_pdf
-from pace.explainer.tts import SilentSpeaker, speakable
-from pace.explainer.writer import merge_facts
+from attune.explainer.pdf import PaperError, chunks, clean, drop_references, looks_like_pdf
+from attune.explainer.tts import SilentSpeaker, speakable
+from attune.explainer.writer import merge_facts
 from tests.conftest import make_client, wait_ready
 
 HAS_FFMPEG = bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
 
 PAPER_LINES = [
     "Gentle Nudges: Helping People Take Breaks at Conferences",
-    "Abstract. Long conference days drain attention. We built Pace, a planner that schedules rest.",
+    "Abstract. Long conference days drain attention. We built Attune, a planner that schedules rest.",
     "In a field study with 1,200 attendees, planned breaks raised self-reported energy by 18.5 percent.",
     "Participants who followed the plan attended 3 more sessions on average and reported less fatigue.",
     "1 Introduction",
@@ -187,7 +187,7 @@ def test_speakable_spells_out_symbols():
 def test_silent_speaker_writes_a_real_wav(tmp_path):
     seconds = SilentSpeaker().speak("one two three " * 20, tmp_path / "a.wav")
     assert 20 < seconds < 30
-    from pace.explainer.tts import wav_seconds
+    from attune.explainer.tts import wav_seconds
     assert wav_seconds(tmp_path / "a.wav") == pytest.approx(seconds)
 
 
@@ -205,7 +205,7 @@ def test_pdf_text_cleanup_and_chunking():
 
 def test_read_pdf_rejects_files_without_text(tmp_path):
     pytest.importorskip("pypdf")
-    from pace.explainer.pdf import read_pdf
+    from attune.explainer.pdf import read_pdf
     p = tmp_path / "empty.pdf"
     p.write_bytes(make_pdf(["Hi"]))
     with pytest.raises(PaperError, match="almost no readable text"):
@@ -260,7 +260,7 @@ def test_finished_jobs_are_deleted_after_their_time(tmp_path):
 
 def test_unavailable_without_a_key(tmp_path, monkeypatch):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
-    monkeypatch.delenv("PACE_GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("ATTUNE_GROQ_API_KEY", raising=False)
     # _env_file=None: a developer's local backend/.env may hold a real key.
     assert "Groq API key" in ExplainerService(Settings(_env_file=None, cache_dir=tmp_path)).unavailable_reason()
     off = Settings(cache_dir=tmp_path, groq_api_key="k", explainer_enabled=False)
@@ -298,7 +298,7 @@ class FakeWriter:
 
 
 def fake_render(spec: dict, workdir: Path, name: str) -> Path:
-    from pace.explainer.render import RenderError
+    from attune.explainer.render import RenderError
     if spec["scene"]["kind"] == "chart":
         raise RenderError("charts are broken today")  # exercises the fallback to bullets
     out = workdir / f"{name}.mp4"
@@ -312,7 +312,7 @@ def fake_render(spec: dict, workdir: Path, name: str) -> Path:
 def test_agent_revises_then_renders_a_captioned_video(tmp_path):
     pytest.importorskip("langgraph")
     pytest.importorskip("pypdf")
-    from pace.explainer.graph import Deps, explain
+    from attune.explainer.graph import Deps, explain
 
     pdf = tmp_path / "upload.pdf"
     pdf.write_bytes(make_pdf(PAPER_LINES))

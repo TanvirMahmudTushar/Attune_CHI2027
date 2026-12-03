@@ -1,10 +1,10 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Pace: plan CHI around your interests and your energy";
+export const alt = "Attune: plan CHI around your interests and your energy";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** The preview card shown when a Pace link is shared in chat or social apps. */
+/** The preview card shown when an Attune link is shared in chat or social apps. */
 export default function Image() {
   return new ImageResponse(
     (
@@ -31,10 +31,10 @@ export default function Image() {
               display: "flex",
             }}
           />
-          <div style={{ fontSize: 44, fontWeight: 700 }}>Pace</div>
+          <div style={{ fontSize: 44, fontWeight: 700 }}>Attune</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-          <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>CHI at your pace.</div>
+          <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.05, letterSpacing: -2 }}>CHI, tuned to you.</div>
           <div style={{ fontSize: 34, color: "#c7c7d1", maxWidth: 900, lineHeight: 1.35 }}>
             Plan the conference around your interests and your energy. Private, offline, no login.
           </div>

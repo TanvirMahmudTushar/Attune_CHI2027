@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 export default function ScreenError({ error, retry }: { error: unknown; retry: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    console.error("Pace could not show this screen", error);
+    console.error("Attune could not show this screen", error);
     heading.current?.focus();
   }, [error]);
 
@@ -19,7 +19,7 @@ export default function ScreenError({ error, retry }: { error: unknown; retry: (
         <TriangleAlert aria-hidden className="size-6 text-amber" />
       </span>
       <h1 ref={heading} tabIndex={-1} className="mt-5 text-2xl font-semibold tracking-tight outline-none">
-        Pace could not show this screen
+        Attune could not show this screen
       </h1>
       <p className="mt-2 text-muted-foreground">Something went wrong on our side. Your plan, notes and settings are safe on this device.</p>
       <div className="mt-6 flex flex-wrap justify-center gap-2">

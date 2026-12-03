@@ -2,7 +2,7 @@
 @import "tw-animate-css";
 @import "../styles/shadcn.css";
 
-/* Pace is dark by design: a black canvas so light, colour and type carry the hierarchy. */
+/* Attune is dark by design: a black canvas so light, colour and type carry the hierarchy. */
 @custom-variant dark (&:is(.dark *));
 @custom-variant calm (&:where([data-calm="true"] *));
 @custom-variant contrast (&:where([data-contrast="more"] *));
@@ -371,7 +371,7 @@ html {
 /* ------------------------------------------------------------------------------------------------
    Background: aurora, grid and grain. Decorative only.
    ------------------------------------------------------------------------------------------------ */
-.pace-bg {
+.attune-bg {
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -380,7 +380,7 @@ html {
   background: var(--background);
 }
 
-.pace-bg .orb {
+.attune-bg .orb {
   position: absolute;
   border-radius: 9999px;
   filter: blur(90px);
@@ -390,14 +390,14 @@ html {
   will-change: transform;
 }
 
-.pace-bg .orb-1 {
+.attune-bg .orb-1 {
   width: 46vmax;
   height: 46vmax;
   left: -12vmax;
   top: -18vmax;
   background: radial-gradient(circle at 30% 30%, var(--aurora-violet), transparent 65%);
 }
-.pace-bg .orb-2 {
+.attune-bg .orb-2 {
   width: 40vmax;
   height: 40vmax;
   right: -14vmax;
@@ -406,7 +406,7 @@ html {
   animation-delay: -9s;
   opacity: 0.22;
 }
-.pace-bg .orb-3 {
+.attune-bg .orb-3 {
   width: 38vmax;
   height: 38vmax;
   left: 28vw;
@@ -416,7 +416,7 @@ html {
   opacity: 0.14;
 }
 
-.pace-bg .grid {
+.attune-bg .grid {
   position: absolute;
   inset: 0;
   background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
@@ -424,24 +424,24 @@ html {
   mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
 }
 
-.pace-bg .grain {
+.attune-bg .grain {
   position: absolute;
   inset: -50%;
   opacity: 0.06;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-.pace-bg .vignette {
+.attune-bg .vignette {
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse 120% 90% at 50% 10%, transparent 40%, var(--background) 95%);
 }
 
-[data-theme="light"] .pace-bg .orb {
+[data-theme="light"] .attune-bg .orb {
   mix-blend-mode: multiply;
   opacity: 0.12;
 }
-[data-theme="light"] .pace-bg .grain {
+[data-theme="light"] .attune-bg .grain {
   opacity: 0.03;
 }
 
@@ -450,12 +450,12 @@ html {
    ------------------------------------------------------------------------------------------------ */
 
 /* Calm: no moving light, quieter colour, no glow. */
-[data-calm="true"] .pace-bg .orb {
+[data-calm="true"] .attune-bg .orb {
   animation: none;
   opacity: 0.1;
 }
-[data-calm="true"] .pace-bg .grid,
-[data-calm="true"] .pace-bg .grain {
+[data-calm="true"] .attune-bg .grid,
+[data-calm="true"] .attune-bg .grain {
   display: none;
 }
 [data-calm="true"] .hue-chip {
@@ -471,28 +471,28 @@ html {
   display: none;
 }
 
-[data-contrast="more"] .pace-bg {
+[data-contrast="more"] .attune-bg {
   display: none;
 }
 
 /* Moving between screens: the old page fades out quickly and the new one rises in a few pixels.
    Only the page content takes part; the sidebar and dock stay still. */
 ::view-transition-old(.page) {
-  animation: 120ms ease-out both pace-page-out;
+  animation: 120ms ease-out both attune-page-out;
 }
 ::view-transition-new(.page) {
-  animation: 220ms cubic-bezier(0.2, 0.7, 0.2, 1) 60ms both pace-page-in;
+  animation: 220ms cubic-bezier(0.2, 0.7, 0.2, 1) 60ms both attune-page-in;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
 }
-@keyframes pace-page-out {
+@keyframes attune-page-out {
   to {
     opacity: 0;
   }
 }
-@keyframes pace-page-in {
+@keyframes attune-page-in {
   from {
     opacity: 0;
     transform: translateY(6px);
@@ -514,7 +514,7 @@ html {
   animation: none !important;
 }
 
-/* Reduced motion: from the OS or from Pace's own setting. */
+/* Reduced motion: from the OS or from Attune's own setting. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -539,7 +539,7 @@ html {
 
 /* Forced colours (Windows High Contrast): let the system draw everything. */
 @media (forced-colors: active) {
-  .pace-bg {
+  .attune-bg {
     display: none;
   }
   .glass,
@@ -568,14 +568,14 @@ html {
 }
 
 /* Prose for abstracts and guide text. */
-.prose-pace {
+.prose-attune {
   font-size: 1rem;
   line-height: 1.75;
   color: var(--prose);
   max-width: 68ch;
 }
 
-/* Markdown answers from Ask Pace. */
+/* Markdown answers from Ask Attune. */
 .md-answer {
   line-height: 1.7;
   color: var(--prose);
@@ -704,7 +704,7 @@ html {
   body {
     background: #fff !important;
   }
-  .pace-bg,
+  .attune-bg,
   .skip-link,
   button,
   [data-slot="button"],

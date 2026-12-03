@@ -13,7 +13,7 @@ import { useStore } from "@/lib/store";
 
 /**
  * Follows the official programme live (Server-Sent Events, with a slow revision check as backup).
- * When it changes, Pace asks whether anything *in your plan* changed — sending only session ids
+ * When it changes, Attune asks whether anything *in your plan* changed — sending only session ids
  * and times — and shows a quiet banner. No push notifications, no badges that cannot be cleared.
  */
 export function LiveUpdates() {

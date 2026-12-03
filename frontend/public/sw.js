@@ -1,13 +1,13 @@
 /*
- * Pace service worker: lets Pace open and show your plan with no connection.
+ * Attune service worker: lets Attune open and show your plan with no connection.
  *
  * - Build assets (/_next/static) never change once built: cache first.
  * - Pages: network first, then the last copy, then the home screen.
  * - Programme data (GET /v1/*): network first, then the last answer. Personal data never passes
  *   through here: plans and settings live in localStorage, and POST requests are never cached.
- * - Ask Pace (/api/*) and the live update stream are never cached.
+ * - Ask Attune (/api/*) and the live update stream are never cached.
  */
-const VERSION = "pace-v3";
+const VERSION = "attune-v3";
 const SHELL = `${VERSION}-shell`;
 const STATIC = `${VERSION}-static`;
 const DATA = `${VERSION}-data`;
@@ -26,7 +26,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("pace-") && !k.startsWith(VERSION)).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("attune-") && !k.startsWith(VERSION)).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

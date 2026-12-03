@@ -2,9 +2,9 @@
 
 import { Check, Clapperboard, Download, FileUp, Loader2, RotateCcw, ShieldCheck, Trash2, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState, type DragEvent } from "react";
-import { PageHeader, Section } from "@/components/pace/page";
-import { Spotlight } from "@/components/pace/spotlight";
-import { Empty, ErrorState, Loading } from "@/components/pace/states";
+import { PageHeader, Section } from "@/components/attune/page";
+import { Spotlight } from "@/components/attune/spotlight";
+import { Empty, ErrorState, Loading } from "@/components/attune/states";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { api, ApiError, apiUrl } from "@/lib/api/client";
@@ -14,7 +14,7 @@ import { announce } from "@/lib/announce";
 import { cn } from "@/lib/utils";
 
 /** The job being made or watched survives a reload of this tab, and nothing longer. */
-const JOB_KEY = "pace.explainer.job";
+const JOB_KEY = "attune.explainer.job";
 
 function clock(seconds: number): string {
   const s = Math.max(0, Math.round(seconds));
@@ -32,7 +32,7 @@ function Notes({ status }: { status: ExplainerStatus }) {
       <li className="flex gap-2">
         <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-mint" />
         <span>
-          The paper&apos;s text is sent to Groq, a company outside Pace, so OpenAI&apos;s open model {status.model.replace(/^openai\//, "")} can
+          The paper&apos;s text is sent to Groq, a company outside Attune, so OpenAI&apos;s open model {status.model.replace(/^openai\//, "")} can
           write the script. Upload only papers you may share.
         </span>
       </li>
@@ -40,7 +40,7 @@ function Notes({ status }: { status: ExplainerStatus }) {
         <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-mint" />
         <span>
           The PDF is deleted as soon as its text is read. The video is deleted after {status.ttl_minutes} minutes, or as soon as you choose.
-          The narration is made on Pace&apos;s own server.
+          The narration is made on Attune&apos;s own server.
         </span>
       </li>
       <li className="flex gap-2">
@@ -197,7 +197,7 @@ function Watch({ job, onDelete, onAgain }: { job: ExplainerJob; onDelete: () => 
           preload="metadata"
           className="aspect-video w-full"
           src={apiUrl(job.video_url!)}
-          // A separately hosted API (NEXT_PUBLIC_PACE_API) serves captions cross-origin, which needs CORS.
+          // A separately hosted API (NEXT_PUBLIC_ATTUNE_API) serves captions cross-origin, which needs CORS.
           crossOrigin={/^https?:/.test(apiUrl("")) ? "anonymous" : undefined}
           onTimeUpdate={(e) => setNow(e.currentTarget.currentTime)}
           aria-label={`Explainer video: ${job.title ?? "your paper"}`}
@@ -247,7 +247,7 @@ function Watch({ job, onDelete, onAgain }: { job: ExplainerJob; onDelete: () => 
       <Section title="Transcript" id="transcript" description="Everything the narrator says, for reading instead of watching.">
         <details className="glass rounded-2xl p-5">
           <summary className="cursor-pointer font-medium">Show the transcript</summary>
-          <div className="prose-pace mt-4 space-y-4">
+          <div className="prose-attune mt-4 space-y-4">
             {job.chapters.map((c) => (
               <div key={c.index}>
                 <h3 className="text-base font-semibold">{c.heading}</h3>

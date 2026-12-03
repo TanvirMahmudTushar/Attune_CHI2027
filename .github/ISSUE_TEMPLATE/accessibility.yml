@@ -1,5 +1,5 @@
 name: Accessibility barrier
-description: Something in Pace is hard or impossible to use with your setup
+description: Something in Attune is hard or impossible to use with your setup
 labels: [accessibility]
 body:
   - type: markdown

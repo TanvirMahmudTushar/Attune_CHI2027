@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * End-to-end + accessibility tests. They need the Pace API running with the demo clock:
- *   cd backend && PACE_SIMULATED_NOW=2026-04-14T10:45:00+02:00 uv run pace serve
+ * End-to-end + accessibility tests. They need the Attune API running with the demo clock:
+ *   cd backend && ATTUNE_SIMULATED_NOW=2026-04-14T10:45:00+02:00 uv run attune serve
  * Uses the installed Google Chrome (no browser download).
  */
 export default defineConfig({
@@ -14,7 +14,7 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"]],
   use: {
-    baseURL: process.env.PACE_APP ?? "http://localhost:3000",
+    baseURL: process.env.ATTUNE_APP ?? "http://localhost:3000",
     trace: "retain-on-failure",
   },
   projects: [

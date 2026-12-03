@@ -19,9 +19,9 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
           color: "CanvasText",
         }}
       >
-        <title>Pace could not start</title>
+        <title>Attune could not start</title>
         <main role="alert" style={{ maxWidth: "28rem", padding: "2rem", textAlign: "center", lineHeight: 1.6 }}>
-          <h1 style={{ fontSize: "1.5rem", margin: "0 0 0.5rem" }}>Pace could not start</h1>
+          <h1 style={{ fontSize: "1.5rem", margin: "0 0 0.5rem" }}>Attune could not start</h1>
           <p style={{ margin: "0 0 1.5rem" }}>Something went wrong. Your plan, notes and settings are safe on this device.</p>
           <button
             type="button"

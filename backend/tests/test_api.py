@@ -1,6 +1,6 @@
 import pytest
 
-from pace.planner.energy import BUDGET_PRESETS
+from attune.planner.energy import BUDGET_PRESETS
 from tests.conftest import make_client, wait_ready
 
 DAY = "2027-05-10"
@@ -211,7 +211,7 @@ def test_programme_bundle_etag(client):
 
 def test_vectors(client):
     r = client.get("/v1/vectors")
-    count, dim = int(r.headers["x-pace-count"]), int(r.headers["x-pace-dim"])
+    count, dim = int(r.headers["x-attune-count"]), int(r.headers["x-attune-dim"])
     assert len(r.content) == count * dim
     assert len(client.get("/v1/vectors/index").json()["item_ids"]) == count
 

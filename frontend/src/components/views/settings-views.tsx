@@ -3,9 +3,9 @@
 import { ChevronRight, Download, RotateCcw, ExternalLink, ShieldCheck, Sparkles, Trash2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useId, useRef, useState, type ReactNode } from "react";
-import { KeepSafe } from "@/components/pace/keep-safe";
-import { BackLink, PageHeader, Section } from "@/components/pace/page";
-import { Spotlight } from "@/components/pace/spotlight";
+import { KeepSafe } from "@/components/attune/keep-safe";
+import { BackLink, PageHeader, Section } from "@/components/attune/page";
+import { Spotlight } from "@/components/attune/spotlight";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
@@ -95,7 +95,7 @@ export function SettingsView() {
   const { data: meta } = useMeta();
   return (
     <>
-      <PageHeader title="Settings" eyebrow="Comfort and privacy" lead="Make Pace comfortable for you. Changes apply straight away and stay on this device." />
+      <PageHeader title="Settings" eyebrow="Comfort and privacy" lead="Make Attune comfortable for you. Changes apply straight away and stay on this device." />
 
       <Section title="Comfort and access" id="comfort" aside={<ResetComfort />}>
         <Spotlight className="divide-y divide-white/6 p-5 sm:p-6">
@@ -146,7 +146,7 @@ export function SettingsView() {
             ]}
           />
           <Toggle k="calm" label="Calm mode" help="Fewer colours, no moving light or animation, and explanations folded away until you open them." />
-          <Toggle k="hideWildcard" label="Hide “Something different”" help="Pace will not suggest a talk outside your usual topics." />
+          <Toggle k="hideWildcard" label="Hide “Something different”" help="Attune will not suggest a talk outside your usual topics." />
           <Toggle
             k="keyShortcuts"
             label="Single-key shortcuts"
@@ -163,7 +163,7 @@ export function SettingsView() {
         </Spotlight>
       </Section>
 
-      <Section title="Ask Pace (AI)" id="ai" icon={<Sparkles aria-hidden />}>
+      <Section title="Ask Attune (AI)" id="ai" icon={<Sparkles aria-hidden />}>
         <Spotlight className="p-5 sm:p-6">
           <Toggle k="aiShareContext" label="Use my interests and plan" help="When you ask a question, include your interests, energy setting and plan so answers fit you. Turn off to send only the question." />
         </Spotlight>
@@ -175,15 +175,15 @@ export function SettingsView() {
             <ShieldCheck aria-hidden className="size-5" />
           </span>
           <span className="flex-1">
-            <span className="block font-medium">What Pace stores, export and delete</span>
+            <span className="block font-medium">What Attune stores, export and delete</span>
             <span className="block text-sm text-muted-foreground">Everything stays on this device. You can take it with you or delete it.</span>
           </span>
           <ChevronRight aria-hidden className="size-5 text-subtle transition-transform group-hover:translate-x-0.5" />
         </Link>
       </Section>
 
-      <Section title="About Pace" id="about">
-        <p className="text-muted-foreground">Pace plans CHI around your interests and your energy. It is an entry to the CHI 2027 Digital Experience Competition, and it is open source.</p>
+      <Section title="About Attune" id="about">
+        <p className="text-muted-foreground">Attune plans CHI around your interests and your energy. It is an entry to the CHI 2027 Digital Experience Competition, and it is open source.</p>
         {meta && (
           <>
             <ul className="mt-4 space-y-2">
@@ -193,7 +193,7 @@ export function SettingsView() {
                 </li>
               ))}
               <li className="flex items-start gap-2.5 text-sm">
-                <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-mint" /> Ask Pace is optional. It sends your question to Groq (model gpt-oss-120b) only after you agree, and Pace keeps no copy.
+                <ShieldCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-mint" /> Ask Attune is optional. It sends your question to Groq (model gpt-oss-120b) only after you agree, and Attune keeps no copy.
               </li>
             </ul>
             <p className="mt-4 text-xs text-subtle">
@@ -230,7 +230,7 @@ function storedBytes(): number {
 async function clearCaches() {
   try {
     const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k.startsWith("pace-")).map((k) => caches.delete(k)));
+    await Promise.all(keys.filter((k) => k.startsWith("attune-")).map((k) => caches.delete(k)));
   } catch {
     /* Cache Storage unavailable */
   }
@@ -249,7 +249,7 @@ export function DataView() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `pace-data-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `attune-data-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.append(a);
     a.click();
     a.remove();
@@ -261,19 +261,20 @@ export function DataView() {
     setImportError(null);
     if (!file) return;
     if (file.size > 2_000_000) {
-      setImportError("This file is too big to be a Pace export.");
+      setImportError("This file is too big to be an Attune export.");
       return;
     }
     try {
       const raw: unknown = JSON.parse(await file.text());
-      if (typeof raw !== "object" || raw === null || (raw as { app?: unknown }).app !== "pace") {
-        setImportError("This is not a Pace export file.");
+      if (typeof raw !== "object" || raw === null || !["attune", "pace"].includes((raw as { app?: unknown }).app as string)) {
+        // "pace" is the app's earlier name: exports made before the rename still import.
+        setImportError("This is not an Attune export file.");
         return;
       }
       s.importData(sanitizeImport(raw as Record<string, unknown>));
       toast("Your data was imported.");
     } catch {
-      setImportError("Pace could not read this file.");
+      setImportError("Attune could not read this file.");
     }
   };
 
@@ -285,15 +286,15 @@ export function DataView() {
     ["Plans", days.length ? days.map(([d, p]) => `${formatDay(d)} (${plural(p.uids.length, "session")})`).join(", ") : "None yet"],
     ["Recently viewed", s.recent.length ? `${plural(s.recent.length, "session or paper", "sessions and papers")} you opened` : "Nothing yet"],
     ["Reading list", s.saved.length ? plural(s.saved.length, "saved paper") : "Empty"],
-    ["Private notes", Object.keys(s.notes).length ? `${plural(Object.keys(s.notes).length, "note")}. Never sent anywhere, not even to Ask Pace.` : "None yet"],
+    ["Private notes", Object.keys(s.notes).length ? `${plural(Object.keys(s.notes).length, "note")}. Never sent anywhere, not even to Ask Attune.` : "None yet"],
     ["Energy and comfort settings", "Your choices on the energy and settings pages"],
-    ["Ask Pace", s.aiConsent ? "You agreed to how Ask Pace works. Conversations are kept in memory only and vanish when you close the tab." : "Not used yet"],
-    ["Size", `About ${kb} KB in this browser's local storage. The programme itself is also cached so Pace works offline.`],
+    ["Ask Attune", s.aiConsent ? "You agreed to how Ask Attune works. Conversations are kept in memory only and vanish when you close the tab." : "Not used yet"],
+    ["Size", `About ${kb} KB in this browser's local storage. The programme itself is also cached so Attune works offline.`],
   ];
 
   return (
     <>
-      <PageHeader title="Your data" eyebrow="Privacy you can see" lead="Pace has no accounts and no database of people. This is everything it knows about you, and it lives only on this device." back={<BackLink href="/settings">Settings</BackLink>} />
+      <PageHeader title="Your data" eyebrow="Privacy you can see" lead="Attune has no accounts and no database of people. This is everything it knows about you, and it lives only on this device." back={<BackLink href="/settings">Settings</BackLink>} />
 
       <Section title="Stored on this device" id="stored">
         <Spotlight className="p-5 sm:p-6">
@@ -307,7 +308,7 @@ export function DataView() {
           </dl>
         </Spotlight>
         <p className="mt-4 text-sm text-muted-foreground">
-          What is sent, and when: to build a plan or suggestions, Pace sends your interests and energy settings with that one request. The server answers and forgets them. It keeps no logs of what you send, no IP addresses and no cookies. Ask Pace sends your question (and, if you allow it, your interests and plan) to Groq to write the answer.
+          What is sent, and when: to build a plan or suggestions, Attune sends your interests and energy settings with that one request. The server answers and forgets them. It keeps no logs of what you send, no IP addresses and no cookies. Ask Attune sends your question (and, if you allow it, your interests and plan) to Groq to write the answer.
         </p>
       </Section>
 
@@ -356,7 +357,7 @@ export function DataView() {
             <DialogHeader>
               <DialogTitle className="text-lg">Delete everything?</DialogTitle>
               <DialogDescription>
-                Your interests, {days.length ? plural(days.length, "day plan") : "plans"} and settings will be removed from this device. Pace has no other copy.
+                Your interests, {days.length ? plural(days.length, "day plan") : "plans"} and settings will be removed from this device. Attune has no other copy.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter className="gap-2 sm:justify-start">

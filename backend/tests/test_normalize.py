@@ -1,6 +1,6 @@
-from pace.domain.formats import Format
-from pace.domain.models import Status
-from pace.feed.normalize import normalize
+from attune.domain.formats import Format
+from attune.domain.models import Status
+from attune.feed.normalize import normalize
 
 
 def test_units_and_items(raw_feed):
@@ -62,7 +62,7 @@ def test_survives_garbage():
 def test_placeholder_abstracts_are_treated_as_missing(raw_feed):
     import copy
 
-    from pace.feed.normalize import is_placeholder
+    from attune.feed.normalize import is_placeholder
 
     for text in ("TBD", "tba.", "To be announced", "Coming soon!", "N/A", "—TBC—"):
         assert is_placeholder(text), text

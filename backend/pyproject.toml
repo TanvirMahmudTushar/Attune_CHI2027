@@ -1,7 +1,7 @@
 [project]
-name = "pace"
+name = "attune"
 version = "0.1.0"
-description = "Pace API: a stateless, privacy-first programme intelligence service for CHI 2027. Plan CHI around your interests and your energy."
+description = "Attune API: a stateless, privacy-first programme intelligence service for CHI 2027. Plan CHI around your interests and your energy."
 authors = [
     { name = "Tanvir Mahmud Tushar", email = "6209tanvir@gmail.com" }
 ]
@@ -35,7 +35,7 @@ explainer = [
 ]
 
 [project.scripts]
-pace = "pace.cli:main"
+attune = "attune.cli:main"
 
 [dependency-groups]
 dev = [

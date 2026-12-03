@@ -1,5 +1,5 @@
 /**
- * Everything Pace knows about you lives here, on this device only (localStorage).
+ * Everything Attune knows about you lives here, on this device only (localStorage).
  * Nothing in this store is ever sent to a server except, per request, the parts a feature needs
  * (e.g. your interests when you ask for a plan). The server forgets them after answering.
  */
@@ -37,7 +37,7 @@ export const noteKey = { item: (id: number) => `i:${id}`, unit: (uid: string) =>
 export const NOTE_MAX = 2000;
 
 export interface Settings {
-  /** Dark is Pace's designed look; light suits bright rooms and some readers with astigmatism. */
+  /** Dark is Attune's designed look; light suits bright rooms and some readers with astigmatism. */
   theme: Theme;
   /** "system" follows the device's Increase contrast setting (prefers-contrast: more). */
   contrast: "system" | "normal" | "more";
@@ -48,7 +48,7 @@ export interface Settings {
   calm: boolean;
   hideWildcard: boolean;
   clock: "24h" | "12h";
-  /** Ask Pace may include your interests and plan in its question to the language model. */
+  /** Ask Attune may include your interests and plan in its question to the language model. */
   aiShareContext: boolean;
   /** Single-key shortcuts ("/", "?", "g" then a letter). Off for speech input users (WCAG 2.1.4). */
   keyShortcuts: boolean;
@@ -115,7 +115,7 @@ export interface Data {
   /** Programme revision the plans were last checked against. */
   checkedRevision: number | null;
   dismissedIntro: boolean;
-  /** The person read and accepted how Ask Pace uses a third-party language model. */
+  /** The person read and accepted how Ask Attune uses a third-party language model. */
   aiConsent: boolean;
   /** Papers saved to read later (newest first). */
   saved: SavedItem[];
@@ -185,14 +185,29 @@ function dropFromTimeline(plan: Plan | null, uid: string): Plan | null {
   return { ...plan, timeline: plan.timeline.filter((e) => e.unit?.uid !== uid) };
 }
 
-export const STORAGE_KEY = "pace:v1";
-export const META_KEY = "pace:meta";
+export const STORAGE_KEY = "attune:v1";
+export const META_KEY = "attune:meta";
 
 /** localStorage in the browser; a no-op on the server (Next.js renders modules there too). */
 const memory: StateStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+/** Keys used before the app was renamed from Pace to Attune: their data moves over once. */
+const LEGACY_KEYS: [string, string][] = [
+  ["pace:v1", STORAGE_KEY],
+  ["pace:meta", META_KEY],
+];
+function migrateLegacyKeys(ls: Storage) {
+  for (const [from, to] of LEGACY_KEYS) {
+    const old = ls.getItem(from);
+    if (old !== null && ls.getItem(to) === null) ls.setItem(to, old);
+    if (old !== null) ls.removeItem(from);
+  }
+}
+
 const deviceStorage = (): StateStorage => {
   try {
-    return typeof window !== "undefined" && window.localStorage ? window.localStorage : memory;
+    if (typeof window === "undefined" || !window.localStorage) return memory;
+    migrateLegacyKeys(window.localStorage);
+    return window.localStorage;
   } catch {
     return memory; // storage blocked (private mode, enterprise policy)
   }
@@ -335,7 +350,7 @@ export const useStore = create<Store>()(
       migrate: (persisted) => sanitizeImport((persisted ?? {}) as Partial<Data>) as Data,
       merge: (persisted, current) => ({ ...current, ...sanitizeImport((persisted ?? {}) as Partial<Data>) }),
       onRehydrateStorage: () => (_state, error) => {
-        if (error) console.error("Pace could not load saved data from this device", error);
+        if (error) console.error("Attune could not load saved data from this device", error);
       },
     },
   ),
@@ -371,11 +386,11 @@ export function energyIn(e: EnergyPrefs): EnergyIn {
 
 export const useInterestCount = () => useStore((s) => s.seeds.length + s.topicIds.length + (s.text.trim() ? 1 : 0));
 
-export type ExportedData = Data & { app: "pace"; exportedAt: string };
+export type ExportedData = Data & { app: "attune"; exportedAt: string };
 
 export function exportData(s: Data): ExportedData {
   return {
-    app: "pace",
+    app: "attune",
     exportedAt: new Date().toISOString(),
     settings: s.settings,
     seeds: s.seeds,
@@ -393,7 +408,7 @@ export function exportData(s: Data): ExportedData {
   };
 }
 
-// Development only: inspect the store from the browser console (window.__pace.getState()).
+// Development only: inspect the store from the browser console (window.__attune.getState()).
 if (process.env.NODE_ENV === "development" && typeof window !== "undefined") {
-  (window as unknown as { __pace: typeof useStore }).__pace = useStore;
+  (window as unknown as { __attune: typeof useStore }).__attune = useStore;
 }

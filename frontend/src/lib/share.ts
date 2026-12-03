@@ -1,6 +1,6 @@
 /**
  * Share a plan as a link. The plan lives in the URL *fragment* (after #), which browsers never
- * send to any server: sharing does not tell Pace, or anyone else, what is in your plan.
+ * send to any server: sharing does not tell Attune, or anyone else, what is in your plan.
  */
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from "lz-string";
 

@@ -3,8 +3,8 @@
 import { Accessibility, Bug, Code2, ExternalLink, Scale, ShieldCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { PageHeader, Section } from "@/components/pace/page";
-import { Spotlight } from "@/components/pace/spotlight";
+import { PageHeader, Section } from "@/components/attune/page";
+import { Spotlight } from "@/components/attune/spotlight";
 import { useMeta } from "@/lib/api/queries";
 import { SITE } from "@/lib/site";
 
@@ -34,7 +34,7 @@ function Points({ items }: { items: ReactNode[] }) {
 const CONTENTS = [
   ["accessibility", "Accessibility statement"],
   ["privacy", "Privacy"],
-  ["how", "How Pace works"],
+  ["how", "How Attune works"],
   ["credits", "Credits and licences"],
   ["contact", "Feedback and security"],
 ] as const;
@@ -45,7 +45,7 @@ const FEATURES = [
   "Touch targets are at least 44 by 44 pixels. Nothing needs dragging, a precise gesture or quick timing.",
   "Colour is never the only signal: formats, crowd levels and energy always have words and icons too. The energy ring is a real meter with its numbers written out.",
   "Status messages are announced politely to screen readers, once. There are no pop-ups, autoplay or flashing.",
-  "Every removal can be undone. Pace asks to confirm only before deleting everything.",
+  "Every removal can be undone. Attune asks to confirm only before deleting everything.",
   "Plain, literal language at about a 7th-grade level. Conference words like “LBW” and “SRC” are explained where they appear.",
   "Times are always in conference time, with a note when your device is in another time zone.",
   "It works offline once loaded, and needs no account, no password and no download.",
@@ -56,7 +56,7 @@ const LIMITS = [
   "Floor maps come from the organisers as images without text descriptions. Room names and floors are always given in text.",
   "The topic map is visual. The list view next to it gives the same information.",
   "Energy points are estimates that you control, not medical advice.",
-  "Ask Pace uses a language model and can make mistakes. Every session it names links to the real programme entry.",
+  "Ask Attune uses a language model and can make mistakes. Every session it names links to the real programme entry.",
   "Automated checks cover each screen. Testing with screen-reader users and disabled attendees is ongoing, and we will publish what we learn.",
 ];
 
@@ -65,9 +65,9 @@ export function AboutView() {
   return (
     <>
       <PageHeader
-        title="About Pace"
+        title="About Attune"
         eyebrow="Open, accessible, private"
-        lead="Pace plans CHI around your interests and your energy. This page explains how it is made accessible, what happens to your data, and who made the parts it is built from."
+        lead="Attune plans CHI around your interests and your energy. This page explains how it is made accessible, what happens to your data, and who made the parts it is built from."
       />
 
       <nav aria-label="On this page" className="glass mb-10 rounded-2xl p-4">
@@ -85,10 +85,10 @@ export function AboutView() {
       <Section title="Accessibility statement" id="accessibility" icon={<Accessibility aria-hidden />}>
         <Spotlight className="space-y-6 p-5 sm:p-6">
           <p className="text-sm leading-relaxed">
-            Pace aims to meet the <strong>Web Content Accessibility Guidelines (WCAG) 2.2 at level AA</strong>, with some AAA goals: body text contrast of at least 7:1, large touch targets and a strong focus indicator. It follows the W3C guidance on cognitive accessibility (COGA).
+            Attune aims to meet the <strong>Web Content Accessibility Guidelines (WCAG) 2.2 at level AA</strong>, with some AAA goals: body text contrast of at least 7:1, large touch targets and a strong focus indicator. It follows the W3C guidance on cognitive accessibility (COGA).
           </p>
           <div>
-            <h3 className="mb-3 font-semibold">What Pace does</h3>
+            <h3 className="mb-3 font-semibold">What Attune does</h3>
             <Points items={FEATURES} />
           </div>
           <div>
@@ -117,10 +117,10 @@ export function AboutView() {
             items={[
               "No accounts, no cookies, no analytics, no tracking and no third-party scripts or fonts.",
               "Your interests, plans, reading list, notes and settings are stored only in this browser.",
-              "To build a plan or suggestions, Pace sends your interests and energy settings with that one request. The server answers and forgets them. It keeps no logs of requests and no IP addresses.",
+              "To build a plan or suggestions, Attune sends your interests and energy settings with that one request. The server answers and forgets them. It keeps no logs of requests and no IP addresses.",
               "Notes are never sent anywhere.",
               "Shared plans travel in the link itself, after the # sign, which browsers never send to a server.",
-              "Ask Pace is optional. Only after you agree does it send your question to Groq (model gpt-oss-120b), and your interests and plan only if you allow it. Pace keeps no copy.",
+              "Ask Attune is optional. Only after you agree does it send your question to Groq (model gpt-oss-120b), and your interests and plan only if you allow it. Attune keeps no copy.",
             ]}
           />
           <p className="text-sm">
@@ -131,7 +131,7 @@ export function AboutView() {
         </Spotlight>
       </Section>
 
-      <Section title="How Pace works" id="how" icon={<Sparkles aria-hidden />}>
+      <Section title="How Attune works" id="how" icon={<Sparkles aria-hidden />}>
         <Spotlight className="p-5 sm:p-6">
           <Points
             items={[
@@ -148,7 +148,7 @@ export function AboutView() {
       <Section title="Credits and licences" id="credits" icon={<Scale aria-hidden />}>
         <Spotlight className="space-y-4 p-5 sm:p-6 text-sm">
           <p>
-            Pace is open source under the <Out href={SITE.licence}>MIT licence</Out>.{" "}
+            Attune is open source under the <Out href={SITE.licence}>MIT licence</Out>.{" "}
             {meta?.attribution ?? "Programme data © ACM CHI, licensed under CC BY-NC-SA 4.0."} Data derived from it (topics and vectors) is shared under the same <Out href={SITE.dataLicence}>CC BY-NC-SA 4.0</Out> licence.
           </p>
           <dl className="grid gap-3 sm:grid-cols-[10rem_1fr]">
@@ -157,7 +157,7 @@ export function AboutView() {
             <dt className="font-medium">Server</dt>
             <dd className="text-muted-foreground">FastAPI, Pydantic, Uvicorn, NumPy, scikit-learn, httpx, orjson, FastEmbed with ONNX Runtime</dd>
             <dt className="font-medium">Models</dt>
-            <dd className="text-muted-foreground">Snowflake Arctic Embed XS (embeddings, on the server); OpenAI gpt-oss-120b on Groq (Ask Pace, optional)</dd>
+            <dd className="text-muted-foreground">Snowflake Arctic Embed XS (embeddings, on the server); OpenAI gpt-oss-120b on Groq (Ask Attune, optional)</dd>
             <dt className="font-medium">Fonts</dt>
             <dd className="text-muted-foreground">Geist, Instrument Serif, Atkinson Hyperlegible Next (all self-hosted)</dd>
           </dl>

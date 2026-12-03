@@ -5,9 +5,9 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, type ReactNode } from "react";
-import { BackLink, PageHeader } from "@/components/pace/page";
-import { Spotlight } from "@/components/pace/spotlight";
-import { ErrorState } from "@/components/pace/states";
+import { BackLink, PageHeader } from "@/components/attune/page";
+import { Spotlight } from "@/components/attune/spotlight";
+import { ErrorState } from "@/components/attune/states";
 import { Button } from "@/components/ui/button";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -98,7 +98,7 @@ export function EnergyView() {
         title="Your energy"
         eyebrow="Step 2 of 2"
         heading="How much energy do you have?"
-        lead="Pace uses this to decide how much to plan and where to leave breaks. These are your own estimates, not medical advice. You can change them at any time."
+        lead="Attune uses this to decide how much to plan and where to leave breaks. These are your own estimates, not medical advice. You can change them at any time."
         back={<BackLink href={day ? `/plan?day=${day}` : "/plan"}>My plan</BackLink>}
       />
       <form
@@ -259,7 +259,7 @@ export function EnergyView() {
           <p className="flex items-start gap-3 rounded-2xl border border-[oklch(0.72_0.19_292/25%)] bg-[oklch(0.72_0.19_292/8%)] p-4 text-sm">
             <Sparkles aria-hidden className="mt-0.5 size-4 shrink-0 text-violet" />
             <span>
-              You have not chosen interests, so Pace will plan a taste of CHI.{" "}
+              You have not chosen interests, so Attune will plan a taste of CHI.{" "}
               <Link className="font-medium underline underline-offset-4" href="/interests">
                 Choose interests
               </Link>{" "}

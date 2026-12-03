@@ -6,7 +6,7 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 
-# Local data: feeds, embedding cache, downloaded models (re-creatable with `pace fetch`)
+# Local data: feeds, embedding cache, downloaded models (re-creatable with `attune fetch`)
 backend/.cache/
 
 # Node / Next.js (any package in the repo)

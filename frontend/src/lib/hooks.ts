@@ -64,7 +64,7 @@ const subscribeMotion = (cb: () => void) => {
   return () => mq.removeEventListener("change", cb);
 };
 
-/** True when the OS asks for less motion, or the person chose Reduce motion / Calm mode in Pace. */
+/** True when the OS asks for less motion, or the person chose Reduce motion / Calm mode in Attune. */
 export function useLessMotion(): boolean {
   const os = useSyncExternalStore(
     subscribeMotion,

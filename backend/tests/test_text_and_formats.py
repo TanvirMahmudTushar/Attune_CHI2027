@@ -1,7 +1,7 @@
 import pytest
 
-from pace.domain.formats import Format, classify, is_remote
-from pace.feed.text import clean_text, fold
+from attune.domain.formats import Format, classify, is_remote
+from attune.feed.text import clean_text, fold
 
 
 @pytest.mark.parametrize(

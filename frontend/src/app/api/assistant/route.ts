@@ -1,5 +1,5 @@
 /**
- * Ask Pace: answers questions about the CHI programme with OpenAI's gpt-oss-120b on Groq.
+ * Ask Attune: answers questions about the CHI programme with OpenAI's gpt-oss-120b on Groq.
  *
  * Privacy: nothing is stored or logged here. The question (and, only if the person allows it,
  * their interests and plan) is sent to Groq to produce the answer; Groq does not retain API
@@ -32,7 +32,7 @@ function problem(status: number, title: string, detail: string, extra?: HeadersI
 
 export async function POST(request: Request) {
   const key = apiKey();
-  if (!key) return problem(503, "Not configured", "Ask Pace is not switched on for this server.");
+  if (!key) return problem(503, "Not configured", "Ask Attune is not switched on for this server.");
 
   const wait = rateLimit(clientIp(request.headers));
   if (wait) return problem(429, "Too many questions", "Please wait a minute and try again.", { "Retry-After": String(wait) });

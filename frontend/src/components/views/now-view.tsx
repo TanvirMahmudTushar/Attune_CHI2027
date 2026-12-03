@@ -1,17 +1,17 @@
 "use client";
 
-import { CheckinCard } from "@/components/pace/checkin";
+import { CheckinCard } from "@/components/attune/checkin";
 import { ArrowRight, ArrowUpRight, BatteryMedium, Coffee, Compass, Footprints, Sparkles, TriangleAlert, X } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { UnitCard, RoomLine } from "@/components/pace/cards";
-import { EnergyRing } from "@/components/pace/energy-ring";
-import { PageHeader, Section } from "@/components/pace/page";
-import { Spotlight } from "@/components/pace/spotlight";
-import { ErrorState, Loading } from "@/components/pace/states";
-import { CountdownRing, DayProgress, NumberTicker } from "@/components/pace/visuals";
+import { UnitCard, RoomLine } from "@/components/attune/cards";
+import { EnergyRing } from "@/components/attune/energy-ring";
+import { PageHeader, Section } from "@/components/attune/page";
+import { Spotlight } from "@/components/attune/spotlight";
+import { ErrorState, Loading } from "@/components/attune/states";
+import { CountdownRing, DayProgress, NumberTicker } from "@/components/attune/visuals";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useAssistantStatus, useConferenceNow, useMeta, useNow } from "@/lib/api/queries";
@@ -79,7 +79,7 @@ function AskTile() {
       <div className="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-[radial-gradient(circle,oklch(0.72_0.19_292/35%),transparent_65%)] blur-2xl" aria-hidden />
       <div className="relative">
         <p className="flex items-center gap-2 text-sm font-medium">
-          <Sparkles aria-hidden className="size-4 text-violet" /> Ask Pace
+          <Sparkles aria-hidden className="size-4 text-violet" /> Ask Attune
           <span className="rounded-md bg-white/7 px-1.5 py-0.5 font-mono text-[0.65rem] text-muted-foreground">gpt-oss-120b</span>
         </p>
         <h2 className="mt-2 text-xl font-semibold tracking-tight">Ask anything about the programme.</h2>
@@ -93,7 +93,7 @@ function AskTile() {
           }}
         >
           <label htmlFor="home-ask" className="sr-only">
-            Your question for Ask Pace
+            Your question for Ask Attune
           </label>
           <input
             id="home-ask"
@@ -118,7 +118,7 @@ function AskTile() {
             </Link>
           ))}
         </div>
-        {ai.data && !ai.data.enabled && <p className="mt-3 text-xs text-subtle">Ask Pace is not switched on for this server yet.</p>}
+        {ai.data && !ai.data.enabled && <p className="mt-3 text-xs text-subtle">Ask Attune is not switched on for this server yet.</p>}
       </div>
     </Spotlight>
   );
@@ -202,10 +202,10 @@ export function NowView() {
           </button>
           <div className="relative max-w-xl">
             <h2 id="intro-h" className="text-2xl font-semibold tracking-tight sm:text-3xl">
-              Make Pace yours in <span className="font-serif font-normal italic text-aurora">a minute</span>.
+              Make Attune yours in <span className="font-serif font-normal italic text-aurora">a minute</span>.
             </h2>
             <p className="mt-3 text-muted-foreground">
-              Choose a few topics, then tell Pace how much energy you have. It plans a day that fits both. Nothing leaves your phone except to answer that one request.
+              Choose a few topics, then tell Attune how much energy you have. It plans a day that fits both. Nothing leaves your phone except to answer that one request.
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Button asChild size="lg">

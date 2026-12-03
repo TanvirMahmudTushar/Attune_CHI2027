@@ -1,8 +1,8 @@
 import copy
 
-from pace.feed.diff import ChangeKind, diff_programmes
-from pace.feed.normalize import normalize
-from pace.ics import build_calendar
+from attune.feed.diff import ChangeKind, diff_programmes
+from attune.feed.normalize import normalize
+from attune.ics import build_calendar
 
 
 def test_diff_detects_attendee_relevant_changes(raw_feed):

@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Pace: CHI at your pace",
-    short_name: "Pace",
+    name: "Attune: CHI, tuned to you",
+    short_name: "Attune",
     description: "Plan CHI around your interests and your energy. Private, offline-capable, no login.",
     start_url: "/",
     scope: "/",

@@ -1,7 +1,7 @@
 import numpy as np
 
-from pace.intelligence import recommend as rec
-from pace.intelligence.topics import display_term
+from attune.intelligence import recommend as rec
+from attune.intelligence.topics import display_term
 
 
 def _ids(snap, rows):

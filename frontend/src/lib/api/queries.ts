@@ -97,7 +97,7 @@ export const useNow = () =>
     refetchIntervalInBackground: false,
   });
 
-/** Recommendations from what you told Pace. Interests travel with this request only. */
+/** Recommendations from what you told Attune. Interests travel with this request only. */
 export function useRecommendations(limit = 12, day?: string) {
   const interests = useInterestsPayload();
   const key = JSON.stringify(interests);

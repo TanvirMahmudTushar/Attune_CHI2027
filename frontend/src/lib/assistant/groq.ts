@@ -139,8 +139,8 @@ export async function streamRound(opts: {
 /** Plain-language message for a failed model call. Never includes the key or raw upstream text. */
 export function friendlyError(err: unknown): string {
   if (err instanceof GroqError) {
-    if (err.status === 401 || err.status === 403) return "Ask Pace is not set up correctly on this server (the model key was refused).";
-    if (err.status === 429) return "Ask Pace is busy right now. Please wait a minute and try again.";
+    if (err.status === 401 || err.status === 403) return "Ask Attune is not set up correctly on this server (the model key was refused).";
+    if (err.status === 429) return "Ask Attune is busy right now. Please wait a minute and try again.";
     if (err.status === 400) return "The model could not handle that request. Try asking in a different way.";
     if (err.status >= 500) return "The model service had a problem. Please try again in a moment.";
   }
