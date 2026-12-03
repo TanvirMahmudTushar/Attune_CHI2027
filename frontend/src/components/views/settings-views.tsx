@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Download, ExternalLink, ShieldCheck, Sparkles, Trash2, Upload } from "lucide-react";
+import { ChevronRight, Download, RotateCcw, ExternalLink, ShieldCheck, Sparkles, Trash2, Upload } from "lucide-react";
 import Link from "next/link";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { KeepSafe } from "@/components/pace/keep-safe";
@@ -14,7 +14,7 @@ import { useMeta } from "@/lib/api/queries";
 import { announce } from "@/lib/announce";
 import { useAsk } from "@/lib/assistant/client";
 import { plural } from "@/lib/labels";
-import { exportData, sanitizeImport, STORAGE_KEY, useStore, type Settings } from "@/lib/store";
+import { DEFAULT_SETTINGS, exportData, sanitizeImport, STORAGE_KEY, useStore, type Settings } from "@/lib/store";
 import { formatDay } from "@/lib/time";
 import { SITE } from "@/lib/site";
 import { toast } from "@/lib/toast";
@@ -73,13 +73,31 @@ function Toggle<K extends "calm" | "hideWildcard" | "aiShareContext" | "keyShort
   );
 }
 
+function ResetComfort() {
+  const changed = useStore((s) => Object.entries(DEFAULT_SETTINGS).some(([k, v]) => k !== "aiShareContext" && s.settings[k as keyof Settings] !== v));
+  if (!changed) return null;
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={() => {
+        const { settings, resetComfort, restoreSettings } = useStore.getState();
+        resetComfort();
+        toast("Comfort settings are back to the defaults.", { label: "Undo", onAction: () => restoreSettings(settings) });
+      }}
+    >
+      <RotateCcw aria-hidden /> Reset to defaults
+    </Button>
+  );
+}
+
 export function SettingsView() {
   const { data: meta } = useMeta();
   return (
     <>
       <PageHeader title="Settings" eyebrow="Comfort and privacy" lead="Make Pace comfortable for you. Changes apply straight away and stay on this device." />
 
-      <Section title="Comfort and access" id="comfort">
+      <Section title="Comfort and access" id="comfort" aside={<ResetComfort />}>
         <Spotlight className="divide-y divide-white/6 p-5 sm:p-6">
           <Segmented
             k="theme"
