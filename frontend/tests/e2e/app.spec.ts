@@ -216,6 +216,23 @@ test("a shared link opens the same sessions", async ({ page }) => {
   await expect(page.getByTestId("plan-stop").locator("h3", { hasText: "Accessibility in Everyday Life" })).toBeVisible();
 });
 
+test("an abstract can be read aloud and stopped", async ({ page }) => {
+  // A stand-in voice, so the test does not depend on the voices installed on the machine.
+  await page.addInitScript(() => {
+    const w = window as unknown as { __spoken: string[] };
+    w.__spoken = [];
+    window.speechSynthesis.speak = (u: SpeechSynthesisUtterance) => void w.__spoken.push(u.text);
+    window.speechSynthesis.cancel = () => {};
+  });
+  await page.goto("/paper/223238");
+  await page.getByRole("button", { name: "Listen to the abstract" }).click();
+  await expect(page.getByRole("button", { name: "Stop reading the abstract" })).toBeVisible();
+  const spoken = await page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken);
+  expect(spoken[0]?.length).toBeGreaterThan(100);
+  await page.getByRole("button", { name: "Stop reading the abstract" }).click();
+  await expect(page.getByRole("button", { name: "Listen to the abstract" })).toBeVisible();
+});
+
 test("suggestions and a paper page work once interests are set", async ({ page }) => {
   await page.goto("/interests");
   await page.getByRole("checkbox").first().click();
