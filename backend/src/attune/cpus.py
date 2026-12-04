@@ -1,7 +1,7 @@
 """CPU limits inside containers.
 
 Containers see every core of the host but may be given only a share of them (a cgroup quota, as on
-Azure Container Apps, Kubernetes or ``docker run --cpus``). Libraries that size their thread pools by
+Render, Kubernetes or ``docker run --cpus``). Libraries that size their thread pools by
 the cores then start far more threads than the quota can run, and the threads take turns: on 2 CPUs of
 a 20-core host, embedding the programme took over 8 minutes instead of about one, and every scene of
 the paper explainer (ManimGL drawing with software OpenGL, ffmpeg encoding) timed out.

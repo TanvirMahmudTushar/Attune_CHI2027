@@ -23,7 +23,7 @@ COPY src ./src
 RUN uv sync --locked --no-dev $(for e in $EXTRAS; do printf -- '--extra %s ' "$e"; done)
 
 # The embedding model and the narrator's voice ship in the image, so a container never downloads
-# them at start-up: on Azure, a download that hung after a restart left the API without a programme.
+# them at start-up: a download that once hung after a restart left the API without a programme.
 ARG EMBED_MODEL=snowflake/snowflake-arctic-embed-xs
 ARG VOICE=en_US-lessac-medium
 RUN mkdir -p models voices \

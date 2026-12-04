@@ -6,9 +6,11 @@ loop. Requests always read one complete snapshot; a new revision is swapped in a
 
 from __future__ import annotations
 
+import pickle
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, tzinfo
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -83,7 +85,13 @@ class Snapshot:
         return self.version.revision
 
     def embed_text(self, text: str, kind: QueryKind = "search") -> np.ndarray:
-        """Embed a query in the same centred space as the item vectors."""
+        """Embed a query in the same centred space as the item vectors.
+
+        While a background embedder is still loading, the query gets no semantic vector (zeros),
+        so similarity adds nothing and search ranks by keywords alone.
+        """
+        if not getattr(self.embedder, "ready", True):
+            return np.zeros(self.vectors.shape[1], dtype=np.float32)
         v = self.embedder.embed_query(text, kind=kind) - self.center
         n = float(np.linalg.norm(v))
         return (v / n if n else v).astype(np.float32)
@@ -257,3 +265,35 @@ def build_snapshot(
         ],
         stats=stats,
     )
+
+
+# ---- saved snapshots ---------------------------------------------------------------------------------
+# A snapshot built into a container image at build time (see backend/Dockerfile.render), so start-up
+# on a small instance loads it in seconds instead of rebuilding topics and indexes for minutes. The
+# file is made by `attune build --save` from the image's own feed: a trusted file, never user input.
+
+def save_snapshot(snap: Snapshot, path: Path) -> None:
+    """Write a snapshot without its embedder (a model is not data); the loader attaches one."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with tmp.open("wb") as f:
+        pickle.dump(replace(snap, embedder=None), f, protocol=pickle.HIGHEST_PROTOCOL)  # type: ignore[arg-type]
+    tmp.replace(path)
+
+
+def load_snapshot(path: Path, version: VersionInfo, embedder_name: str) -> Snapshot | None:
+    """Load a saved snapshot if it was built from this feed revision with this model.
+
+    The snapshot comes back without an embedder: attach one with the same name and
+    ``snap.vectors.shape[1]`` dimensions before serving it.
+    """
+    if not path.is_file():
+        return None
+    with path.open("rb") as f:
+        snap: Snapshot = pickle.load(f)  # a trusted file, built into the image
+    same_feed = snap.version.edition == version.edition and snap.version.revision == version.revision
+    if not same_feed or snap.stats.get("embedder") != embedder_name:
+        log.info("saved snapshot %s does not match the cached feed or model; rebuilding", path)
+        return None
+    snap.source = "saved"
+    return snap

@@ -92,6 +92,15 @@ class FeedClient:
             "revision_url": version.revision_url, "latest_url": version.latest_url, "message": version.message,
         }), encoding="utf-8")
 
+    def load_cached_version(self) -> VersionInfo | None:
+        """The cached feed's version alone, without parsing the (large) programme document."""
+        if not self._feed_path.exists() or not self._version_path.exists():
+            return None
+        try:
+            return VersionInfo.from_json(self.edition, json.loads(self._version_path.read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            return None
+
     def load_cached(self) -> tuple[dict[str, Any], VersionInfo] | None:
         if not self._feed_path.exists():
             return None

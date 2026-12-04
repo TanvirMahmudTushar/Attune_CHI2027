@@ -1,9 +1,13 @@
-# Render Blueprint for the Attune API (FastAPI, ./backend), with the app (./frontend) on Vercel.
-# For Azure Container Apps, which runs both, see deploy/azure.sh.
+# Render Blueprint for the Attune API (FastAPI, ./backend) on Render's FREE plan, with the app
+# (./frontend) on Vercel. Costs nothing: no paid plan, no disk.
 #
-# The API is a long-running service: it polls the programme feed, keeps vectors in memory, streams
-# live updates (SSE) and caches embeddings on disk. That is why it runs here and not as Vercel
-# functions, which are short-lived and keep no state between requests.
+# The API is a long-running service: it polls the programme feed, keeps vectors in memory and streams
+# live updates (SSE). That is why it runs here and not as Vercel functions, which are short-lived and
+# keep no state between requests.
+#
+# The free plan has 512 MB, a tenth of a CPU and no disk, and sleeps after 15 minutes without traffic.
+# backend/Dockerfile.render fits it: the programme, embeddings, topics and indexes are built into the
+# image, so waking up takes about a minute instead of several; the paper explainer (2 CPUs, 4 GB) is off.
 #
 # After the first deploy, copy the service URL (https://attune-api-….onrender.com) into the Vercel
 # project as ATTUNE_API_URL. The browser reaches the API through the app's /v1 rewrite, so the API
@@ -12,23 +16,12 @@ services:
   - type: web
     name: attune-api
     runtime: docker
+    plan: free
     rootDir: backend
-    # The image includes the paper explainer, which animates with software OpenGL: it needs about
-    # 2 CPUs and 4 GB. Without the explainer (build arg EXTRAS=ml), "standard" is plenty.
-    plan: pro
+    dockerfilePath: ./Dockerfile.render
     healthCheckPath: /ready
-    # Keeps the feed and the embeddings between deploys, so restarts are ready in seconds.
-    disk:
-      name: attune-cache
-      mountPath: /data
-      sizeGB: 1
+    autoDeploy: false
     envVars:
-      - key: ATTUNE_EDITION
-        value: chi2026
       # Demo the CHI 2026 programme as if it were running live. Remove for a real edition.
       - key: ATTUNE_SIMULATED_NOW
         value: 2026-04-14T10:45:00+02:00
-      # Only needed if browsers call the API directly (NEXT_PUBLIC_ATTUNE_API on Vercel),
-      # e.g. ["https://attune.vercel.app"].
-      - key: ATTUNE_CORS_ORIGINS
-        sync: false

@@ -6,6 +6,7 @@ import argparse
 import asyncio
 import json
 import sys
+from pathlib import Path
 
 
 def _serve(args: argparse.Namespace) -> None:
@@ -38,6 +39,10 @@ def _build(args: argparse.Namespace) -> None:
     emb = create_embedder(settings.embedder, settings.embed_model, settings.models_dir)
     cache = None if isinstance(emb, LexicalEmbedder) else EmbeddingCache(settings.embeddings_dir, emb.name)
     snap = build_snapshot(raw, version, emb, cache, source="cache")
+    if args.save:
+        from attune.snapshot import save_snapshot
+
+        save_snapshot(snap, Path(args.save))
     report = {
         "edition": version.edition, "revision": version.revision, "stats": snap.stats,
         "quality": snap.programme.quality, "days": snap.programme.days,
@@ -77,6 +82,7 @@ def main() -> None:
     b = sub.add_parser("build", help="build a snapshot from the cached feed and print a report")
     b.add_argument("--edition", default="chi2026")
     b.add_argument("--embedder", default="auto", choices=["auto", "fastembed", "lexical"])
+    b.add_argument("--save", metavar="PATH", help="also save the snapshot, for ATTUNE_SNAPSHOT_FILE")
     b.set_defaults(func=_build)
     f = sub.add_parser("fetch", help="download the latest feed into the local cache")
     f.add_argument("--edition", default="chi2026")

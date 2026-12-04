@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import hashlib
 import re
+import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Literal, Protocol
 
@@ -72,6 +74,61 @@ class FastEmbedder:
         if kind == "search" and self._uses_prefix:
             text = self._QUERY_PREFIX + text
         return _normalise(np.vstack(list(self._model.embed([text]))))[0]
+
+
+class BackgroundEmbedder:
+    """Loads a slow embedder in a background thread, so the API can serve a saved snapshot at once.
+
+    On a tenth of a CPU (Render's free plan) loading the ONNX model takes minutes. Until it is
+    ready, :attr:`ready` is False and :meth:`Snapshot.embed_text` gives queries no semantic vector,
+    so search ranks by keywords alone for that short while. Embedding documents waits for the model.
+    """
+
+    def __init__(self, factory: Callable[[], Embedder], name: str, dim: int) -> None:
+        self.name = name
+        self.dim = dim
+        self._inner: Embedder | None = None
+        self._error: BaseException | None = None
+        self._done = threading.Event()
+        threading.Thread(target=self._load, args=(factory,), name="attune-embedder", daemon=True).start()
+
+    def _load(self, factory: Callable[[], Embedder]) -> None:
+        try:
+            inner = factory()
+            if inner.name != self.name:  # vectors from another model would not be comparable
+                raise RuntimeError(f"expected {self.name}, loaded {inner.name}")
+            self._inner = inner
+            log.info("embedder ready in the background: %s", inner.name)
+        except BaseException as exc:  # keep serving lexically rather than crash
+            self._error = exc
+            log.error("background embedder failed: %s", exc)
+        finally:
+            self._done.set()
+
+    @property
+    def ready(self) -> bool:
+        return self._inner is not None
+
+    def wait(self, timeout: float | None = None) -> bool:
+        self._done.wait(timeout)
+        return self.ready
+
+    def _get(self) -> Embedder:
+        self._done.wait()
+        if self._inner is None:
+            raise RuntimeError(f"embedder {self.name} is unavailable") from self._error
+        return self._inner
+
+    def fit(self, corpus: list[str]) -> None:
+        self._get().fit(corpus)
+
+    def embed_documents(self, texts: list[str]) -> np.ndarray:
+        if not texts:
+            return np.zeros((0, self.dim), dtype=np.float32)
+        return self._get().embed_documents(texts)
+
+    def embed_query(self, text: str, kind: QueryKind = "search") -> np.ndarray:
+        return self._get().embed_query(text, kind=kind)
 
 
 class LexicalEmbedder:

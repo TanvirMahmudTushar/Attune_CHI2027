@@ -29,6 +29,9 @@ class Settings(BaseSettings):
 
     # --- Storage --------------------------------------------------------------------------
     cache_dir: Path = BACKEND_ROOT / ".cache"
+    snapshot_file: Path | None = Field(
+        None, description="A snapshot saved by `attune build --save`, served at start-up when it matches the cached feed"
+    )
 
     # --- HTTP -----------------------------------------------------------------------------
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173", "http://127.0.0.1:5173"]

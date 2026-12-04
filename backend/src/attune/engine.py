@@ -19,9 +19,15 @@ from typing import Any
 from attune.config import Settings
 from attune.feed.client import FeedClient, VersionInfo
 from attune.feed.diff import Change, diff_programmes
-from attune.intelligence.embedder import Embedder, EmbeddingCache, LexicalEmbedder, create_embedder
+from attune.intelligence.embedder import (
+    BackgroundEmbedder,
+    Embedder,
+    EmbeddingCache,
+    LexicalEmbedder,
+    create_embedder,
+)
 from attune.logging import get_logger
-from attune.snapshot import Snapshot, build_snapshot
+from attune.snapshot import Snapshot, build_snapshot, load_snapshot
 
 log = get_logger("engine")
 
@@ -150,8 +156,35 @@ class Engine:
             self._cache = EmbeddingCache(self.settings.embeddings_dir, self._embedder.name)
         return self._embedder
 
+    async def _load_saved(self, version: VersionInfo) -> bool:
+        """Serve a snapshot saved at build time, loading the embedding model in the background."""
+        s = self.settings
+        if s.snapshot_file is None or self._embedder is not None or s.embedder == "lexical":
+            return False
+        name = f"fastembed:{s.embed_model}"
+        snap = await asyncio.to_thread(load_snapshot, s.snapshot_file, version, name)
+        if snap is None:
+            return False
+        snap.embedder = BackgroundEmbedder(lambda: create_embedder(s.embedder, s.embed_model, s.models_dir), name, int(snap.vectors.shape[1]))
+        self._embedder = snap.embedder
+        self._cache = EmbeddingCache(s.embeddings_dir, name)
+        async with self._build_lock:
+            self._snapshot = snap
+            self.status.state = "ready"
+            self._ready.set()
+        log.info("serving saved snapshot %s rev=%s", version.edition, version.revision)
+        return True
+
     async def _run(self) -> None:
-        cached = await asyncio.to_thread(self._client.load_cached)
+        served = False
+        if self.settings.snapshot_file is not None:
+            version = await asyncio.to_thread(self._client.load_cached_version)
+            if version is not None:
+                try:
+                    served = await self._load_saved(version)
+                except Exception as exc:  # an unreadable saved snapshot: build from the feed instead
+                    log.exception("failed to load saved snapshot: %s", exc)
+        cached = None if served else await asyncio.to_thread(self._client.load_cached)
         if cached:
             raw, version = cached
             try:
@@ -160,7 +193,7 @@ class Engine:
                 log.exception("failed to build from cache: %s", exc)
                 self.status.last_error = f"cache: {type(exc).__name__}"
         if self.settings.offline:
-            if not cached:
+            if not cached and not served:
                 self.status.state = "degraded"
                 self.status.last_error = "offline mode and no cached feed"
             return
