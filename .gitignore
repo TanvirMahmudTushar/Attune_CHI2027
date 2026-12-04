@@ -48,3 +48,6 @@ htmlcov/
 
 # The first (Vite) client is superseded by frontend/ and stays local
 frontend-legacy/
+
+# Walkthrough video project (Remotion): kept local
+video/
