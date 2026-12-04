@@ -7,12 +7,14 @@ and for servers without a voice.
 
 from __future__ import annotations
 
+import json
 import re
 import threading
 import wave
 from pathlib import Path
 from typing import Protocol
 
+from attune.cpus import cpu_quota
 from attune.logging import get_logger
 
 log = get_logger("explainer.tts")
@@ -93,7 +95,22 @@ class PiperSpeaker:
                 log.info("downloading Piper voice %s (one time)", self.voice_name)
                 self.voices_dir.mkdir(parents=True, exist_ok=True)
                 download_voice(self.voice_name, self.voices_dir)
-            self._voice = PiperVoice.load(model)
+            threads = cpu_quota()
+            if threads is None:
+                self._voice = PiperVoice.load(model)
+            else:
+                # PiperVoice.load leaves ONNX Runtime to size its threads by the host's cores, which
+                # in a container with a CPU quota made the voice speak no faster than real time.
+                import onnxruntime
+                from piper.config import PiperConfig
+
+                opts = onnxruntime.SessionOptions()
+                opts.intra_op_num_threads, opts.inter_op_num_threads = threads, 1
+                config = json.loads(model.with_suffix(".onnx.json").read_text(encoding="utf-8"))
+                self._voice = PiperVoice(
+                    config=PiperConfig.from_dict(config), download_dir=self.voices_dir,
+                    session=onnxruntime.InferenceSession(str(model), sess_options=opts, providers=["CPUExecutionProvider"]),
+                )
         return self._voice
 
     def speak(self, text: str, out: Path) -> float:

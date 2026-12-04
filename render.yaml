@@ -1,11 +1,23 @@
-# Render Blueprint: the API and the app as two web services.
+# Render Blueprint for the Attune API (FastAPI, ./backend), with the app (./frontend) on Vercel.
+# For Azure Container Apps, which runs both, see deploy/azure.sh.
+#
+# The API is a long-running service: it polls the programme feed, keeps vectors in memory, streams
+# live updates (SSE) and caches embeddings on disk. That is why it runs here and not as Vercel
+# functions, which are short-lived and keep no state between requests.
+#
+# After the first deploy, copy the service URL (https://attune-api-….onrender.com) into the Vercel
+# project as ATTUNE_API_URL. The browser reaches the API through the app's /v1 rewrite, so the API
+# needs no CORS entry for the app; Vercel forwards the visitor's IP, which keeps rate limits per person.
 services:
   - type: web
     name: attune-api
     runtime: docker
     rootDir: backend
-    plan: starter
+    # The image includes the paper explainer, which animates with software OpenGL: it needs about
+    # 2 CPUs and 4 GB. Without the explainer (build arg EXTRAS=ml), "standard" is plenty.
+    plan: pro
     healthCheckPath: /ready
+    # Keeps the feed and the embeddings between deploys, so restarts are ready in seconds.
     disk:
       name: attune-cache
       mountPath: /data
@@ -13,22 +25,10 @@ services:
     envVars:
       - key: ATTUNE_EDITION
         value: chi2026
+      # Demo the CHI 2026 programme as if it were running live. Remove for a real edition.
       - key: ATTUNE_SIMULATED_NOW
         value: 2026-04-14T10:45:00+02:00
+      # Only needed if browsers call the API directly (NEXT_PUBLIC_ATTUNE_API on Vercel),
+      # e.g. ["https://attune.vercel.app"].
       - key: ATTUNE_CORS_ORIGINS
-        sync: false
-
-  - type: web
-    name: attune-app
-    runtime: docker
-    rootDir: frontend
-    plan: starter
-    healthCheckPath: /manifest.webmanifest
-    envVars:
-      - key: ATTUNE_API_URL
-        fromService:
-          type: web
-          name: attune-api
-          envVarKey: RENDER_EXTERNAL_URL
-      - key: GROQ_API_KEY
         sync: false

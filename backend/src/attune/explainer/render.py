@@ -62,6 +62,10 @@ def _config(workdir: Path, opts: RenderOptions) -> Path:
         f"  background_color: {json.dumps(opts.background)}\n"
         # Not --fps: ManimGL 1.7 keeps that flag as a string and then divides by it.
         f"  fps: {int(opts.fps)}\n"
+        # amsmath + amssymb cover every allow-listed command (see checks.py). ManimGL's default
+        # template also loads dsfont, calligra, tipa and physics, which pull in 1 GB+ of TeX fonts.
+        "tex:\n"
+        "  template: basic\n"
         "text:\n"
         f"  font: {json.dumps(opts.font or default_font())}\n"
         "  alignment: CENTER\n"

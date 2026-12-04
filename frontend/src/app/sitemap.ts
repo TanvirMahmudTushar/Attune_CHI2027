@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const BASE = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+const BASE = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 
 /** Screens that read the same for everyone. Personal pages (plan, shared links, data) are left out. */
 const PUBLIC = ["/", "/explore", "/guide", "/about"] as const;

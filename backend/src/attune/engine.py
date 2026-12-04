@@ -145,7 +145,7 @@ class Engine:
     async def _ensure_embedder(self) -> Embedder:
         if self._embedder is None:
             s = self.settings
-            self._embedder = await asyncio.to_thread(create_embedder, s.embedder, s.embed_model, s.cache_dir)
+            self._embedder = await asyncio.to_thread(create_embedder, s.embedder, s.embed_model, s.models_dir)
         if self._cache is None and not isinstance(self._embedder, LexicalEmbedder):
             self._cache = EmbeddingCache(self.settings.embeddings_dir, self._embedder.name)
         return self._embedder

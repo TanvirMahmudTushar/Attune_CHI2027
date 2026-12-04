@@ -1,5 +1,10 @@
 import type { NextConfig } from "next";
 
+// On Vercel the API runs elsewhere (see render.yaml); without its address every screen would fail.
+if (process.env.VERCEL && !process.env.ATTUNE_API_URL) {
+  throw new Error("Set ATTUNE_API_URL in the Vercel project to the deployed Attune API, e.g. https://attune-api.onrender.com");
+}
+
 /** Where the Attune API (FastAPI, ../backend) runs. The browser reaches it through /v1 rewrites. */
 const ATTUNE_API_URL = (process.env.ATTUNE_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 /** Optional: a deployed API the browser calls directly (needs ATTUNE_CORS_ORIGINS on the API). */
@@ -34,6 +39,10 @@ const nextConfig: NextConfig = {
   experimental: {
     // Soft navigations wait and retry when the connection drops, instead of failing.
     useOffline: true,
+    // The /v1 rewrite passes on only the first 10 MB of a request by default, which broke paper
+    // uploads between 10 and 20 MB. Just above the API's own limit (ATTUNE_EXPLAINER_MAX_MB=20),
+    // so the API answers oversized uploads with its clear 413.
+    proxyClientMaxBodySize: "21mb",
   },
   turbopack: {
     rules: {

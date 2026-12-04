@@ -18,6 +18,7 @@ from typing import Literal, Protocol
 
 import numpy as np
 
+from attune.cpus import cpu_quota
 from attune.logging import get_logger
 
 log = get_logger("embedder")
@@ -45,10 +46,11 @@ class FastEmbedder:
     # Snowflake arctic-embed models expect this prefix on *queries* only.
     _QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
-    def __init__(self, model: str, cache_dir: Path) -> None:
+    def __init__(self, model: str, models_dir: Path) -> None:
         from fastembed import TextEmbedding  # optional dependency
 
-        self._model = TextEmbedding(model_name=model, cache_dir=str(cache_dir / "models"))
+        # ONNX Runtime sizes its threads by the host's cores, not the container's quota (see cpus.py).
+        self._model = TextEmbedding(model_name=model, cache_dir=str(models_dir), threads=cpu_quota())
         self.name = f"fastembed:{model}"
         self.dim = int(self._model.embedding_size) if hasattr(self._model, "embedding_size") else 0
         self._uses_prefix = "arctic-embed" in model
@@ -61,7 +63,10 @@ class FastEmbedder:
     def embed_documents(self, texts: list[str]) -> np.ndarray:
         if not texts:
             return np.zeros((0, self.dim), dtype=np.float32)
-        return _normalise(np.vstack(list(self._model.embed(texts, batch_size=64))))
+        # Small batches: attention memory grows with batch x tokens², and ONNX Runtime keeps its
+        # peak allocation. At 64, a cold start (embedding the whole programme) peaked near 1.8 GB;
+        # at 4 it peaks near 420 MB (fits a 512 MB instance) and is faster on a CPU, not slower.
+        return _normalise(np.vstack(list(self._model.embed(texts, batch_size=4))))
 
     def embed_query(self, text: str, kind: QueryKind = "search") -> np.ndarray:
         if kind == "search" and self._uses_prefix:
@@ -104,10 +109,10 @@ class LexicalEmbedder:
         return self._transform([text])[0]
 
 
-def create_embedder(kind: str, model: str, cache_dir: Path) -> Embedder:
+def create_embedder(kind: str, model: str, models_dir: Path) -> Embedder:
     if kind in ("auto", "fastembed"):
         try:
-            emb = FastEmbedder(model, cache_dir)
+            emb = FastEmbedder(model, models_dir)
             log.info("embedder ready: %s (dim=%d)", emb.name, emb.dim)
             return emb
         except Exception as exc:  # missing extra, offline, corrupt download...

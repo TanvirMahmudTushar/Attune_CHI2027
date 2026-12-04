@@ -223,7 +223,7 @@ class ExplainerService:
         if self._speaker is None:
             from attune.explainer.tts import PiperSpeaker, SilentSpeaker
 
-            self._speaker = (PiperSpeaker(s.explainer_voice, s.cache_dir / "voices") if s.explainer_tts == "piper"
+            self._speaker = (PiperSpeaker(s.explainer_voice, s.voices_dir) if s.explainer_tts == "piper"
                              else SilentSpeaker())
         opts = RenderOptions(resolution=s.explainer_resolution, fps=s.explainer_fps, font=s.explainer_font,
                              prefix=tuple(s.explainer_render_prefix), timeout_s=s.explainer_render_timeout_s,

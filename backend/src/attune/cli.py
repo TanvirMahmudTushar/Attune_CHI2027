@@ -11,6 +11,12 @@ import sys
 def _serve(args: argparse.Namespace) -> None:
     import uvicorn
 
+    from attune.cpus import fit_to_cpu_quota
+    from attune.logging import configure_logging
+
+    configure_logging()
+    fit_to_cpu_quota()  # before any thread pool starts; the explainer's renders inherit it
+
     uvicorn.run("attune.main:app", host=args.host, port=args.port, reload=args.reload,
                 access_log=False, proxy_headers=True, forwarded_allow_ips="*" if args.behind_proxy else None)
 
@@ -29,7 +35,7 @@ def _build(args: argparse.Namespace) -> None:
     if not cached:
         sys.exit(f"No cached feed for {settings.edition}. Run: attune fetch --edition {settings.edition}")
     raw, version = cached
-    emb = create_embedder(settings.embedder, settings.embed_model, settings.cache_dir)
+    emb = create_embedder(settings.embedder, settings.embed_model, settings.models_dir)
     cache = None if isinstance(emb, LexicalEmbedder) else EmbeddingCache(settings.embeddings_dir, emb.name)
     snap = build_snapshot(raw, version, emb, cache, source="cache")
     report = {

@@ -11,7 +11,9 @@ ENV NEXT_TELEMETRY_DISABLED=1 NEXT_OUTPUT=standalone
 # Rewrites to the API are fixed at build time in standalone output.
 ARG ATTUNE_API_URL=http://api:8000
 ARG NEXT_PUBLIC_ATTUNE_API=
-ENV ATTUNE_API_URL=$ATTUNE_API_URL NEXT_PUBLIC_ATTUNE_API=$NEXT_PUBLIC_ATTUNE_API
+# The public address of the app, for absolute links in link previews (also fixed at build time).
+ARG NEXT_PUBLIC_SITE_URL=
+ENV ATTUNE_API_URL=$ATTUNE_API_URL NEXT_PUBLIC_ATTUNE_API=$NEXT_PUBLIC_ATTUNE_API NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build

@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     # --- Intelligence ---------------------------------------------------------------------
     embedder: Literal["auto", "fastembed", "lexical"] = "auto"
     embed_model: str = "snowflake/snowflake-arctic-embed-xs"
+    embed_model_dir: Path | None = Field(None, description="Where the model is kept; default <cache_dir>/models")
 
     # --- Storage --------------------------------------------------------------------------
     cache_dir: Path = BACKEND_ROOT / ".cache"
@@ -54,6 +55,7 @@ class Settings(BaseSettings):
     explainer_font: str = Field("", description="Font for on-screen text; empty picks one for the platform")
     explainer_tts: Literal["piper", "silent"] = "piper"
     explainer_voice: str = "en_US-lessac-medium"
+    voice_dir: Path | None = Field(None, description="Where Piper voices are kept; default <cache_dir>/voices")
     explainer_render_prefix: list[str] = Field(
         default_factory=list, description='Wraps each render, e.g. ["xvfb-run", "-a"] on a headless Linux server')
     explainer_render_timeout_s: float = 600.0
@@ -79,6 +81,16 @@ class Settings(BaseSettings):
     @property
     def embeddings_dir(self) -> Path:
         return self.cache_dir / "embeddings"
+
+    # Docker images ship the model and the voice (see backend/Dockerfile), so a container never has
+    # to download them at start-up, where a stuck download once left the API without a programme.
+    @property
+    def models_dir(self) -> Path:
+        return self.embed_model_dir or self.cache_dir / "models"
+
+    @property
+    def voices_dir(self) -> Path:
+        return self.voice_dir or self.cache_dir / "voices"
 
 
 @lru_cache

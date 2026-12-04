@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "Attune", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
   // Absolute links in previews; set NEXT_PUBLIC_SITE_URL to the public address when deploying.
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   openGraph: {
     type: "website",
     siteName: "Attune",
